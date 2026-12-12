@@ -1,22 +1,24 @@
 # J2 Core Optimizer
 
-A lightweight, root-free Android optimization and maintenance tool designed for the Samsung Galaxy J2 Core and other low-end Android devices.
+Lightweight maintenance and diagnostics for the Samsung Galaxy J2 Core. Developed with ChatGPT (GPT-6.2 by OpenAI).
 
-Developed with ChatGPT (GPT-6.2 by OpenAI).
+## v1.1 Beta 1
 
-## Features / Funciones
+- Select individual user-installed apps and request background-process termination on Android 8.1–13. No system apps are selected; Android may ignore requests or restart processes. Available RAM is measured before and after, without claiming the observed difference was caused by the app.
+- Scan a selected folder for APK installers, .tmp/.temp files or files of at least 5 MB. Preview and select individual files, then confirm bulk deletion. Nothing is selected by default.
+- Optional usage access to measure app cache sizes locally and open app settings for manual cache clearing.
+- Clear the optimizer's own cache, with deletion results.
+- RAM, storage, battery level and battery temperature diagnostics.
+- No ads, network permission, background services or root.
 
-- RAM and storage diagnostics / Diagnóstico de RAM y almacenamiento.
-- Battery status and temperature / Estado y temperatura de la batería.
-- Guided app and storage management / Gestión guiada de aplicaciones y almacenamiento.
-- Designed without ads or persistent background services / Diseñada sin publicidad ni servicios permanentes en segundo plano.
+## Compatibilidad y seguridad
 
-## Compatibility / Compatibilidad
+Android 8.1 (API 27) or newer. Android 14+ restricts background-process termination to the caller's own app. The optimizer cannot directly erase other apps' caches or modify CPU settings. Closing apps can interrupt tasks and notifications, and may not improve performance. APK installers and temporary files may still be useful; review before deletion. Android may restrict folder access.
 
-Designed for Android 8.1 Go Edition. Physical device testing and APK compilation are pending. Without root, Android restricts access to system files, CPU settings and other apps' caches.
+The interface is in Spanish. Access to usage statistics is voluntary and used only for local storage diagnostics.
 
-Diseñada para Android 8.1 Go Edition. Pendiente de compilación y pruebas físicas. No aumenta la RAM ni modifica el procesador.
+## Download / Descargar
 
-## Builds / Compilación
+Download the APK from [Releases](https://github.com/d3elusionn/J2-Core-Optimizer/releases). Beta builds are debug-signed; a different signing key may require uninstalling the earlier beta before installing a new one. Device testing of v1.1 is pending.
 
-Once a successful build is available, check the [Actions tab](https://github.com/d3elusionn/J2-Core-Optimizer/actions) for the APK artifact.
+[GitHub Actions](https://github.com/d3elusionn/J2-Core-Optimizer/actions) builds the APK and runs Android Lint.
