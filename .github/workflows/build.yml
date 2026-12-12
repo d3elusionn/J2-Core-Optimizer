@@ -5,6 +5,9 @@ on:
     branches: [main, master]
 permissions:
   contents: read
+concurrency:
+  group: android-build-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -21,8 +24,35 @@ jobs:
         with:
           gradle-version: '8.9'
       - run: gradle --no-daemon :app:assembleDebug :app:lintDebug
+      - name: Prepare downloadable APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk J2-Core-Optimizer-v1.0-beta.1.apk
       - uses: actions/upload-artifact@v4
         with:
           name: J2-Core-Optimizer-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: J2-Core-Optimizer-v1.0-beta.1.apk
           if-no-files-found: error
+  publish-beta:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.repository == 'd3elusionn/J2-Core-Optimizer'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: J2-Core-Optimizer-APK
+      - name: Publish initial beta without overwriting existing releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BUILD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if gh release view v1.0-beta.1 --repo "$GH_REPO" >/dev/null 2>&1; then
+            echo "Initial beta already exists. Leaving it unchanged."
+            exit 0
+          fi
+          gh release create v1.0-beta.1 "J2-Core-Optimizer-v1.0-beta.1.apk" \
+            --repo "$GH_REPO" --target "$BUILD_SHA" --prerelease \
+            --title "v1.0 Beta 1" \
+            --notes "Initial public test build. Android 8.1 or newer. Debug-signed APK; physical-device testing is pending. Download the APK directly and install from a trusted source. Future builds may require uninstalling this beta due to different signing keys. No root required."
