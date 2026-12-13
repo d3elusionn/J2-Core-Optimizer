@@ -3,6 +3,32 @@
 All notable changes are documented here in reverse chronological order.
 Todos los cambios relevantes se documentan aquí, de la versión más reciente a la más antigua.
 
+## v1.5-beta.1 — 2026-12-12
+
+### English
+
+**Changed**
+- Reorganized app into Home, Clean, Device and Settings, with direct RAM cleanup and clearer cards.
+- Smaller, resizable widget with centered content, simplified RemoteViews and rounded action; RAM-only summary.
+- One-tap cleanup on Android 6–13 where supported by the APK; automatic non-system app targeting unless a custom list is saved. Exclusions are best-effort, not a guarantee. Android 14+ still opens management.
+- Show before/after available RAM and number of requests in the widget; report failures instead of silently ignoring them.
+- Recognize SDM450 as Qualcomm Snapdragon 450 and known Exynos 7570 identifiers. Preserve raw SoC code; label Android ABIs and binary memory units accurately.
+
+**Known limitations**
+- Android controls actual process termination; no guaranteed RAM gain. Closing processes can interrupt work or notifications. Widget size depends on launcher. Physical verification of this beta is pending.
+
+### Español
+
+**Cambios**
+- Navegación organizada en Inicio, Limpieza, Equipo y Ajustes, con acción directa de RAM y tarjetas más claras.
+- Widget más pequeño, redimensionable, con contenido centrado y acción redondeada; resumen de RAM.
+- Limpieza con un toque en Android anterior a 14 según compatibilidad del APK, con selección automática de apps de usuario o lista personalizada. Las exclusiones son aproximadas. Android 14+ abre gestión.
+- Resultado con RAM disponible antes y después y número de solicitudes; se informa si falla.
+- Reconocimiento de SDM450 como Qualcomm Snapdragon 450 y códigos conocidos de Exynos 7570. Se conserva el identificador y se distinguen ABI de Android y unidades binarias.
+
+**Limitaciones**
+- Android decide qué procesos cierra; no se garantiza liberar RAM. Puede interrumpir trabajo o notificaciones. El tamaño depende del launcher. Pruebas físicas de esta beta pendientes.
+
 ## v1.4-beta.2 — 2026-12-12
 
 ### English
