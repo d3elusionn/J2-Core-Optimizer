@@ -17,6 +17,25 @@ Minimum Android version is 8.1 (API 27). The Galaxy J2 Core is the primary desig
 
 La versión mínima es Android 8.1 (API 27). El Galaxy J2 Core es el objetivo principal; otros equipos podrían instalar el APK, pero no están validados. Para J2 Prime, A02, A11 y otros modelos, utiliza [Galaxy Optimizer](https://github.com/d3elusionn/Galaxy-Optimizer).
 
+## Additional potentially compatible phones / Otros teléfonos potencialmente compatibles
+
+These are examples of devices that may run the APK if their **installed Android version** meets the requirement. They are not certified or physically tested models. Some older variants shipped with an earlier Android version and require an update. The app is not restricted by manufacturer. 
+
+Estos son ejemplos de equipos que podrían ejecutar el APK si su **versión instalada de Android** cumple el requisito. No son modelos certificados ni probados físicamente. Algunas variantes antiguas necesitan actualizar Android. La aplicación no está restringida por fabricante.
+
+| Example models / Modelos de ejemplo | Requirement / Requisito |
+| --- | --- |
+| Samsung Galaxy J4, J4 Core, J6, J8 | Android 8.1+ required |
+| Samsung Galaxy A01, A01 Core, A02, A03, A04, A05, A06, A10, A11, A12, A13, A20, A30, A50 | Android 8.1+ required |
+| Samsung Galaxy J5/J7 (2017), Galaxy S7/S8/S9 | Only variants or updates running Android 8.1+ |
+| Motorola Moto E5 Play (Go variant), E6, E7, E13, G7, G8, G9 | Android 8.1+ required |
+| Xiaomi Redmi 6A, 7A, 8A, 9A, 10A, 12C, Redmi Go | Android 8.1+ required |
+| Nokia 1, 1 Plus, 2.1, 2.2; Huawei Y5/Y6 (2019); other Android Go phones | Android 8.1+ required |
+
+On Android 14+, RAM management opens system options rather than closing other apps automatically. On older versions Android may ignore requests to close background processes. Hardware readings, widget behavior and file access depend on the system and manufacturer. See [Android platform restrictions](https://developer.android.com/about/versions/14/behavior-changes-all#kill-background-processes).
+
+En Android 14 o superior, la gestión de RAM abre opciones del sistema en lugar de cerrar otras apps automáticamente. En versiones anteriores Android puede ignorar solicitudes de cierre de procesos. Las lecturas de hardware, los widgets y el acceso a archivos dependen del sistema y fabricante.
+
 ## v1.4 Beta 1
 
 - Eight selectable accent colors plus the original palette. The selected color is saved locally and applies to app controls and widget action/text. Widget progress tint follows the accent on Android 12+ and stays neutral on older versions.
