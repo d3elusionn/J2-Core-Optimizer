@@ -25,11 +25,11 @@ jobs:
           gradle-version: '8.9'
       - run: gradle --no-daemon :app:assembleDebug :app:lintDebug
       - name: Prepare downloadable APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk J2-Core-Optimizer-v1.1-beta.1.apk
+        run: cp app/build/outputs/apk/debug/app-debug.apk J2-Core-Optimizer-v1.2-beta.1.apk
       - uses: actions/upload-artifact@v4
         with:
           name: J2-Core-Optimizer-APK
-          path: J2-Core-Optimizer-v1.1-beta.1.apk
+          path: J2-Core-Optimizer-v1.2-beta.1.apk
           if-no-files-found: error
   publish-beta:
     needs: build
@@ -41,18 +41,18 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: J2-Core-Optimizer-APK
-      - name: Publish v1.1 beta without overwriting existing releases
+      - name: Publish v1.2 beta without overwriting existing releases
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           BUILD_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          if gh release view v1.1-beta.1 --repo "$GH_REPO" >/dev/null 2>&1; then
-            echo "v1.1 beta already exists. Leaving it unchanged."
+          if gh release view v1.2-beta.1 --repo "$GH_REPO" >/dev/null 2>&1; then
+            echo "v1.2 beta already exists. Leaving it unchanged."
             exit 0
           fi
-          gh release create v1.1-beta.1 "J2-Core-Optimizer-v1.1-beta.1.apk" \
+          gh release create v1.2-beta.1 "J2-Core-Optimizer-v1.2-beta.1.apk" \
             --repo "$GH_REPO" --target "$BUILD_SHA" --prerelease \
-            --title "v1.1 Beta 1" \
-            --notes "New beta: selected background-process cleanup on Android 8.1–13, RAM before/after measurements, bulk file cleanup, optional cache analysis and own-cache cleanup. Android 8.1 or newer. Debug-signed; uninstall the old beta if Android reports a signature conflict. Physical-device testing of v1.1 is pending. No root required."
+            --title "v1.2 Beta 1" \
+            --notes "New beta: Spanish and English with system-language mode, device hardware dashboard, RAM and storage tools retained. Android 8.1 or newer. Some hardware readings are unavailable on certain devices. Debug-signed; uninstall the old beta if Android reports a signature conflict. Physical-device testing is pending."
