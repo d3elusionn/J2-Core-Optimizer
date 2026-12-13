@@ -36,7 +36,16 @@ On Android 14+, RAM management opens system options rather than closing other ap
 
 En Android 14 o superior, la gestión de RAM abre opciones del sistema en lugar de cerrar otras apps automáticamente. En versiones anteriores Android puede ignorar solicitudes de cierre de procesos. Las lecturas de hardware, los widgets y el acceso a archivos dependen del sistema y fabricante.
 
-## v1.5 Beta 10
+## v1.5 Beta 11
+
+- Expanded offline SoC name resolver for Qualcomm Snapdragon, MediaTek Dimensity/Helio, Samsung Exynos and Google Tensor identifiers. Uses the reported commercial name when present, known chip aliases, and verified model information to resolve selected shared identifiers.
+- Moto G86 / G86 Power with MT6878 resolves to MediaTek Dimensity 7300. Other devices sharing a chip identifier are shown as a processor family when the exact variant cannot be established. Unknown commercial names remain explicitly unavailable; raw identifiers are preserved.
+- CPU facts use the same resolver. Duplicate hardware identifiers are hidden and the reported chip manufacturer is displayed when available.
+- Consistent 12 dp spacing between major cards, buttons and summary rows; standardized back navigation on device details.
+- No new permissions or dependencies. The offline reference table is not exhaustive; physical-device testing is pending.
+- References: [Motorola G86 Power specifications](https://www.motorola.cl/moto-g86-power-5g/p), [Qualcomm identifiers](https://aloha.firmware.icu/ReferenceTables/QCSiliconCodenameReferenceTable.html), [MediaTek processors](https://en.wikipedia.org/wiki/List_of_MediaTek_systems_on_chips), [Google Tensor identifiers](https://en.wikipedia.org/wiki/Google_Tensor).
+
+## v1.5 Beta 10 (retained features)
 
 - Universal device-specific facts, generated on-device from the hardware and software exposed by Android, regardless of brand or model. No model-specific fact lists.
 - Each supported section prioritizes a randomly selected fact based on detected specifications. General facts are used only when no different device-specific fact is available.
