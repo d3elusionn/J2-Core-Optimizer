@@ -3,6 +3,22 @@
 All notable changes are documented here in reverse chronological order.
 Todos los cambios relevantes se documentan aquí, de la versión más reciente a la más antigua.
 
+## v1.5-beta.12 — 2026-12-13
+
+### English
+
+- Improved SoC identification using Android's SoC, hardware, board, device and product identifiers, including Exynos 7570 and MSM8917 aliases.
+- Verified model-reference fallback for Samsung SM-J260F/G/M/Y when chip identifiers cannot identify the SoC. Distinguishes a model reference from direct identification.
+- No advanced Pulse features, additional permissions or dependencies.
+
+### Español
+
+- Identificación del SoC mejorada mediante códigos de chip, hardware, placa, dispositivo y producto, incluyendo alias de Exynos 7570 y MSM8917.
+- Referencia de modelo para Samsung SM-J260F/G/M/Y cuando no se puede identificar el chip directamente, con fuente de identificación visible.
+- Sin funciones avanzadas de Pulse, permisos ni dependencias adicionales.
+
+Physical testing pending / Pruebas físicas pendientes.
+
 ## v1.5-beta.11 — 2026-12-12
 
 ### English
