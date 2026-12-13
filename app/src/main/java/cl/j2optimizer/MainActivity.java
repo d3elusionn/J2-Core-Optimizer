@@ -250,7 +250,7 @@ public final class MainActivity extends Activity {
                     if(cores>0)facts.add(name+tr(" permite a esta app utilizar hasta "," exposes up to ")+cores+tr(" núcleos disponibles en esta lectura; no todos tienen por qué trabajar al mismo tiempo."," available cores to this app in this reading; they do not all have to work at the same time."));
                     String raw=rawSoc();
                     if(raw!=null&&!raw.trim().isEmpty()&&!Build.UNKNOWN.equalsIgnoreCase(raw)){
-                        facts.add(tr("El identificador de hardware que Android reporta en ","The hardware identifier Android reports on ")+name+tr(" es "," is ")+raw+tr(". Puede ser un código técnico y no el nombre comercial del procesador.",". It may be a technical code rather than the processor marketing name."));
+                        String identified=socName();if(!identified.equals(tr("Nombre comercial no disponible","Commercial name unavailable")))facts.add(tr("El procesador o familia identificada de tu equipo es ","The identified processor or family on your device is ")+identified+tr(". Su identificador reportado es ",". Its reported identifier is ")+raw+".");else facts.add(tr("El identificador de hardware que Android reporta en ","The hardware identifier Android reports on ")+name+tr(" es "," is ")+raw+tr(". Puede ser un código técnico y no el nombre comercial del procesador.",". It may be a technical code rather than the processor marketing name."));
                     }
                     if(Build.SUPPORTED_ABIS!=null&&Build.SUPPORTED_ABIS.length>0)facts.add(name+tr(" reporta "," reports ")+Build.SUPPORTED_ABIS[0]+tr(" como ABI preferida de Android. La ABI indica el tipo de código nativo que puede ejecutar el sistema."," as its preferred Android ABI. The ABI describes the type of native code the system can run."));
                     break;
@@ -335,7 +335,7 @@ public final class MainActivity extends Activity {
         ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.setClipToPadding(false);scroll.setVerticalScrollBarEnabled(false);
         root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1f));
         body=new LinearLayout(this);body.setOrientation(LinearLayout.VERTICAL);body.setPadding(dp(16),dp(18),dp(16),dp(18));scroll.addView(body,new ScrollView.LayoutParams(-1,-2));
-        if(!mainPage(page)&&!"spec_detail".equals(page)){TextView back=text(body,tr("‹  Volver","‹  Back"),15,ACCENT,true);back.setMinHeight(dp(44));back.setGravity(android.view.Gravity.CENTER_VERTICAL);back.setOnClickListener(v->goBack());back.setFocusable(true);}
+        if(!mainPage(page)){TextView back=text(body,tr("‹  Volver","‹  Back"),15,ACCENT,true);back.setMinHeight(dp(44));back.setGravity(android.view.Gravity.CENTER_VERTICAL);back.setOnClickListener(v->goBack());back.setFocusable(true);}
         TextView heading=text(body,title,28,INK,true);heading.setLetterSpacing(-0.025f);
         text(body,subtitle,13,MUTED,false);space(body,18);
         if(mainPage(page))nav(root);
@@ -345,12 +345,13 @@ public final class MainActivity extends Activity {
         TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);t.setLineSpacing(dp(2),1f);t.setTypeface(Typeface.create(bold?"sans-serif-medium":"sans-serif",Typeface.NORMAL));target.addView(t,new LinearLayout.LayoutParams(-1,-2));return t;
     }
     private void space(LinearLayout p,int n){View v=new View(this);p.addView(v,new LinearLayout.LayoutParams(1,dp(n)));}
-    private LinearLayout card(){LinearLayout p=new LinearLayout(this);p.setOrientation(LinearLayout.VERTICAL);p.setPadding(dp(16),dp(16),dp(16),dp(16));p.setBackground(surface(PANEL,22));body.addView(p,new LinearLayout.LayoutParams(-1,-2));space(body,12);return p;}
+    private LinearLayout card(){LinearLayout p=new LinearLayout(this);p.setOrientation(LinearLayout.VERTICAL);p.setPadding(dp(16),dp(16),dp(16),dp(16));p.setBackground(surface(PANEL,22));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=sectionGap(body,12);body.addView(p,lp);space(body,12);return p;}
+    private int sectionGap(LinearLayout parent,int amount){if(parent.getChildCount()==0)return 0;View previous=parent.getChildAt(parent.getChildCount()-1);if(previous.getClass()==View.class&&previous.getLayoutParams()!=null&&previous.getLayoutParams().height>0)return Math.max(0,dp(amount)-previous.getLayoutParams().height);return dp(amount);}
     private void styledButton(LinearLayout target,String name,Runnable run,boolean primary){
         Button b=new Button(this);b.setText(name);b.setAllCaps(false);b.setTextSize(14);b.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));b.setTextColor(primary?(Color.red(ACCENT)*299+Color.green(ACCENT)*587+Color.blue(ACCENT)*114>145000?0xff111820:Color.WHITE):ACCENT);
         b.setGravity(android.view.Gravity.CENTER);b.setPadding(dp(14),dp(8),dp(14),dp(8));b.setMinimumHeight(0);b.setMinHeight(dp(48));b.setStateListAnimator(null);
         b.setBackground(touchSurface(primary?ACCENT:blendColor(PANEL,ACCENT,12),16));
-        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=dp(8);target.addView(b,lp);b.setOnClickListener(v->run.run());
+        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=sectionGap(target,12);target.addView(b,lp);b.setOnClickListener(v->run.run());
     }
     private void button(LinearLayout target,String name,Runnable run){styledButton(target,name,run,false);}
     private void primary(LinearLayout target,String name,Runnable run){styledButton(target,name,run,true);}
@@ -485,7 +486,7 @@ public final class MainActivity extends Activity {
         finally{if(display!=android.opengl.EGL14.EGL_NO_DISPLAY){android.opengl.EGL14.eglMakeCurrent(display,android.opengl.EGL14.EGL_NO_SURFACE,android.opengl.EGL14.EGL_NO_SURFACE,android.opengl.EGL14.EGL_NO_CONTEXT);if(surface!=android.opengl.EGL14.EGL_NO_SURFACE)android.opengl.EGL14.eglDestroySurface(display,surface);if(context!=android.opengl.EGL14.EGL_NO_CONTEXT)android.opengl.EGL14.eglDestroyContext(display,context);android.opengl.EGL14.eglTerminate(display);}android.opengl.EGL14.eglReleaseThread();}
     }
 
-    private LinearLayout tileRow(){LinearLayout r=new LinearLayout(this);r.setOrientation(LinearLayout.HORIZONTAL);body.addView(r,new LinearLayout.LayoutParams(-1,-2));space(body,9);return r;}
+    private LinearLayout tileRow(){LinearLayout r=new LinearLayout(this);r.setOrientation(LinearLayout.HORIZONTAL);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=sectionGap(body,12);body.addView(r,lp);space(body,12);return r;}
     private String socSummary(){return socName();}
     private void specs(){
         base("specs",tr("Mi dispositivo","My device"),tr("Toca un recuadro para consultar toda la información de esa categoría.","Tap a card for complete information about that category."));
@@ -697,7 +698,7 @@ public final class MainActivity extends Activity {
     private void specDetail(String key){
         String title="cpu".equals(key)?"CPU / GPU":"ram".equals(key)?"RAM":"storage".equals(key)?tr("Almacenamiento","Storage"):"battery".equals(key)?tr("Batería","Battery"):"display".equals(key)?tr("Pantalla","Display"):"camera".equals(key)?tr("Cámaras","Cameras"):tr("Sistema","System");
         base("spec_detail",title,tr("Información detallada del dispositivo.","Detailed device information."));
-        lastDetail=key;button(body,tr("‹  Volver","‹  Back"),()->goBack());
+        lastDetail=key;
         switch(key){
             case "system": {
         LinearLayout system=card();text(system,tr("Sistema","System"),21,ACCENT,true);
@@ -712,7 +713,8 @@ public final class MainActivity extends Activity {
         String soc=null;
         if(Build.VERSION.SDK_INT>=31&&!Build.UNKNOWN.equalsIgnoreCase(Build.SOC_MODEL))soc=Build.SOC_MODEL;
         detail(cpu,tr("Procesador","Processor"),socName());detail(cpu,tr("Código del chip","Chip identifier"),rawSoc());
-        detail(cpu,tr("Identificador de hardware","Hardware identifier"),Build.HARDWARE);
+        if(Build.VERSION.SDK_INT>=31)detail(cpu,tr("Fabricante del chip","Chip manufacturer"),Build.SOC_MANUFACTURER);
+        if(rawSoc()!=null&&!rawSoc().equalsIgnoreCase(Build.HARDWARE))detail(cpu,tr("Identificador de hardware","Hardware identifier"),Build.HARDWARE);
         detail(cpu,tr("Núcleos disponibles para la app","Cores available to app"),String.valueOf(Runtime.getRuntime().availableProcessors()));
         detail(cpu,tr("ABI del sistema Android","Android system ABIs"),android.text.TextUtils.join(", ",Build.SUPPORTED_ABIS));
         ActivityManager mgr=(ActivityManager)getSystemService(ACTIVITY_SERVICE);
@@ -778,7 +780,7 @@ public final class MainActivity extends Activity {
         
         actionTile(p,"maintenance",tr("Perfiles de optimización","Optimization profiles"),profileName(),()->profiles());
         actionTile(p,"system",tr("Guía de optimización","Optimization guide"),tr("Recomendaciones y ajustes","Recommendations and settings"),()->guide());
-        text(body,"J2 Core Optimizer v1.5 Beta 10",13,MUTED,true);
+        text(body,"J2 Core Optimizer v1.5 Beta 11",13,MUTED,true);
         text(body,tr("Desarrollada con ChatGPT (GPT-6.2).","Developed with ChatGPT (GPT-6.2)."),12,MUTED,false);showFact("preferences");
     }
     private void maintenance(){
@@ -798,16 +800,63 @@ public final class MainActivity extends Activity {
         text(body,tr("RAM disponible antes: ","Available RAM before: ")+bytes(before),17,INK,true);
         new Thread(()->{int requests=OptimizerWidget.requestCleanup(this);try{Thread.sleep(1000);}catch(InterruptedException e){Thread.currentThread().interrupt();}long after=availableRam();runOnUiThread(()->{if(gen!=generation||isFinishing())return;LinearLayout p=card();text(p,tr("RAM disponible después","Available RAM after"),15,MUTED,false);text(p,bytes(after),28,ACCENT,true);text(p,tr("Variación: ","Change: ")+delta(before,after),16,INK,true);text(p,requests+tr(" solicitudes enviadas"," requests sent"),14,MUTED,false);text(p,tr("Android decide qué procesos cierra. La variación puede ser nula o negativa.","Android decides which processes are closed. The change may be zero or negative."),13,MUTED,false);button(body,tr("Volver","Back"),()->goBack());OptimizerWidget.refresh(this);});}).start();
     }
+
     private String rawSoc(){
         if(Build.VERSION.SDK_INT>=31&&Build.SOC_MODEL!=null&&!Build.SOC_MODEL.trim().isEmpty()&&!Build.UNKNOWN.equalsIgnoreCase(Build.SOC_MODEL))return Build.SOC_MODEL;
         return Build.HARDWARE;
     }
+    private String normalizeChip(String value){return value==null?"":value.toUpperCase(Locale.ROOT).trim().replaceAll("[^A-Z0-9]","");}
+    private String chipAlias(String value){
+        String c=normalizeChip(value);
+        switch(c){
+            case "SDM450":case "SNAPDRAGON450":return "Qualcomm Snapdragon 450";
+            case "SDM660":return "Qualcomm Snapdragon 660";
+            case "SDM670":return "Qualcomm Snapdragon 670";
+            case "SDM710":return "Qualcomm Snapdragon 710";
+            case "SDM845":return "Qualcomm Snapdragon 845";
+            case "SM7150":return "Qualcomm Snapdragon 730 / 730G / 732G";
+            case "SM7150AC":return "Qualcomm Snapdragon 732G";
+            case "SM8150":return "Qualcomm Snapdragon 855 / 855+ / 860";
+            case "SM8250":return "Qualcomm Snapdragon 865 / 865+ / 870";
+            case "SM8250AB":return "Qualcomm Snapdragon 865+";
+            case "SM8250AC":return "Qualcomm Snapdragon 870";
+            case "SM8350":return "Qualcomm Snapdragon 888 / 888+";
+            case "SM8350AC":return "Qualcomm Snapdragon 888+";
+            case "SM8450":return "Qualcomm Snapdragon 8 Gen 1";
+            case "SM8550":case "SM8550AB":case "SM8550AC":return "Qualcomm Snapdragon 8 Gen 2";
+            case "SM8650":case "SM8650AB":case "SM8650AC":return "Qualcomm Snapdragon 8 Gen 3";
+            case "SM6375":return "Qualcomm Snapdragon 695 / 6s Gen 3";
+            case "MT6878":return "MediaTek Dimensity 7300 / 7400 family";
+            case "MT6878VZA":case "MT6878VAZA":return "MediaTek Dimensity 7300 family";
+            case "MT6878VTZA":return "MediaTek Dimensity 7400 family";
+            case "MT6789":return "MediaTek Helio G99 / G100 family";
+            case "MT6769":return "MediaTek Helio G70 / G80 / G85 / related family";
+            case "MT6833":return "MediaTek Dimensity 700 / 810 / 6020 family";
+            case "MT6893":return "MediaTek Dimensity 1200 / 1300 family";
+            case "MT6737T":return "MediaTek MT6737T";
+            case "EXYNOS7570":case "S5E7570":case "UNIVERSAL7570":return "Samsung Exynos 7570";
+            case "GS101":case "S5P9845":case "WHITECHAPEL":return "Google Tensor";
+            case "GS201":case "S5P9855":case "CLOUDRIPPER":return "Google Tensor G2";
+            case "GS301":case "S5P9865":case "ZUMA":return "Google Tensor G3";
+            case "GS401":case "S5P9875":case "ZUMAPRO":return "Google Tensor G4";
+            default:return null;
+        }
+    }
+    private boolean commercialChip(String value){
+        if(value==null)return false;
+        String c=normalizeChip(value);
+        return c.matches(".*(?:SNAPDRAGON|DIMENSITY|HELIO|EXYNOS|KIRIN|TENSOR)[A-Z0-9]*[0-9].*")||c.equals("GOOGLETENSOR")||c.equals("TENSOR");
+    }
     private String socName(){
-        String raw=rawSoc(),code=raw==null?"":raw.toUpperCase(Locale.ROOT),model=Build.MODEL.toUpperCase(Locale.ROOT);
-        if(code.contains("SDM450")||code.equals("MSM8953")&&model.startsWith("SM-A115")||model.startsWith("SM-A115")&&(code.equals("QCOM")||code.isEmpty()||code.equals("UNKNOWN")))return "Qualcomm Snapdragon 450";
-        if(code.contains("EXYNOS7570")||code.contains("S5E7570")||model.startsWith("SM-J260")&&(code.isEmpty()||code.equals("UNKNOWN")||code.contains("UNIVERSAL7570")))return "Samsung Exynos 7570";
-        if(code.contains("MT6737T"))return "MediaTek MT6737T";
-        return known(raw);
+        String raw=rawSoc(),code=normalizeChip(raw),hardware=normalizeChip(Build.HARDWARE),model=normalizeChip(Build.MODEL),maker=normalizeChip(Build.MANUFACTURER);
+        // Resolve shared chip codes with independently verified device model, never frequency alone.
+        if(maker.equals("MOTOROLA")&&(model.equals("MOTOG86POWER5G")||model.equals("MOTOG86POWER")||model.equals("MOTOG865G")||model.equals("MOTOG86"))&&(code.startsWith("MT6878")||hardware.startsWith("MT6878")))return "MediaTek Dimensity 7300";
+        if(maker.equals("SAMSUNG")&&model.startsWith("SMA115")&&(code.equals("MSM8953")||code.equals("QCOM")||code.equals("SDM450")))return "Qualcomm Snapdragon 450";
+        if(maker.equals("SAMSUNG")&&model.startsWith("SMJ260")&&(code.equals("UNIVERSAL7570")||code.equals("EXYNOS7570")||code.equals("S5E7570")))return "Samsung Exynos 7570";
+        if(commercialChip(raw))return raw.trim();
+        String alias=chipAlias(raw);if(alias==null)alias=chipAlias(Build.HARDWARE);
+        if(alias!=null)return alias.replace(" family",tr(" (familia)"," family"));
+        return tr("Nombre comercial no disponible","Commercial name unavailable");
     }
 
     private void home(){
