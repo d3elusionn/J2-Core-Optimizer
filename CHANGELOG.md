@@ -3,6 +3,22 @@
 All notable changes are documented here in reverse chronological order.
 Todos los cambios relevantes se documentan aquí, de la versión más reciente a la más antigua.
 
+## v1.4-beta.2 — 2026-12-12
+
+### English
+
+**Changed**
+- Replaced the lightning bolt launcher icon with a rounded mint-green microchip with performance bars.
+- Adaptive launcher icon for Android 8.0+ with a rounded vector fallback for older supported launchers.
+- Existing functionality and Android requirements are unchanged.
+
+### Español
+
+**Cambios**
+- Se reemplazó el icono de rayo por un microchip verde menta redondeado con barras de rendimiento.
+- Icono adaptativo desde Android 8.0 y alternativa vectorial redondeada para launchers antiguos compatibles.
+- Se mantienen las funciones y los requisitos de Android.
+
 ## v1.4-beta.1 — 2026-12-12
 
 ### English
