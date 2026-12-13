@@ -2,7 +2,15 @@
 
 Lightweight maintenance and diagnostics for the Samsung Galaxy J2 Core. Developed with ChatGPT (GPT-6.2 by OpenAI).
 
-## v1.2 Beta 1
+## v1.3 Beta 1
+
+- Native home-screen widget: used RAM, percentage, refresh and RAM management.
+- Widget values are snapshots updated manually, on app entry and by Android approximately every 30 minutes. No persistent service or continuous polling.
+- Optional one-tap background process cleanup on Android 13 and older, limited to explicitly saved, non-system apps. Configure the selection inside the app. Without a saved selection, the widget opens RAM management. On Android 14+, the button opens management instead. Closing processes may interrupt tasks or notifications; RAM changes do not prove improved performance.
+- Interactive My device dashboard with six large summary cards. Tap CPU/GPU, RAM, storage, battery, display or system to see detailed readings; RAM, storage and battery detail screens also link to relevant maintenance actions.
+- Spanish and English language selection retained, including widget text.
+
+## v1.2 Beta 1 (retained features)
 
 - Complete Spanish and English app interface, including confirmation dialogs. Follow the system language (Spanish or English fallback) or select a language manually; the preference is stored locally.
 - My device dashboard: manufacturer/model, Android version, security patch, build, reported SoC when available, hardware identifier, available CPU cores, supported ABIs, readable CPU maximum frequencies, GPU renderer and OpenGL ES information, RAM, data partition, battery charge/temperature/voltage/current and reported cycles (Android 14+), active display resolution, refresh rate and logical density.
@@ -25,6 +33,6 @@ The app supports Spanish and English. Access to usage statistics is voluntary an
 
 ## Download / Descargar
 
-Download the APK from [Releases](https://github.com/d3elusionn/J2-Core-Optimizer/releases). Beta builds are debug-signed; a different signing key may require uninstalling the earlier beta before installing a new one. Device testing of v1.2 is pending.
+Download the APK from [Releases](https://github.com/d3elusionn/J2-Core-Optimizer/releases). Beta builds are debug-signed; a different signing key may require uninstalling the earlier beta before installing a new one. Device testing of v1.3 is pending.
 
 [GitHub Actions](https://github.com/d3elusionn/J2-Core-Optimizer/actions) builds the APK and runs Android Lint.
