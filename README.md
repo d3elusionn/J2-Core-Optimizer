@@ -36,7 +36,17 @@ On Android 14+, RAM management opens system options rather than closing other ap
 
 En Android 14 o superior, la gestión de RAM abre opciones del sistema en lugar de cerrar otras apps automáticamente. En versiones anteriores Android puede ignorar solicitudes de cierre de procesos. Las lecturas de hardware, los widgets y el acceso a archivos dependen del sistema y fabricante.
 
-## v1.4 Beta 2
+## v1.5 Beta 1
+
+- Redesigned Home / Clean / Device / Settings navigation with prominent direct RAM action.
+- Smaller, vertically centered resizable home widget; simplified RAM-only layout for older launchers. Exact dimensions depend on the launcher. 
+- One tap requests background-process cleanup on Android 13 and older without requiring a saved selection. The optional saved selection limits targets; the automatic filter excludes system apps, default launcher/keyboard and some known communication/media categories, but is not exhaustive. Background cleanup can interrupt notifications or work and may not improve RAM. Android 14+ opens management instead.
+- Widget reports actual available RAM before and after, plus request count; no guaranteed gain.
+- Recognizes known chip identifiers such as SDM450 (Qualcomm Snapdragon 450) and Exynos 7570; keeps raw identifier and distinguishes OS-supported ABI from CPU architecture. Binary memory units are explicitly labeled.
+
+- Physical feedback: earlier v1.4 ran on Galaxy A11 and J2 Core but widget and usability issues were reported. v1.5 fixes require fresh physical tests.
+
+## v1.4 Beta 2 (retained features)
 
 - Redesigned launcher icon: rounded mint-green microchip with performance bars. Adaptive icon on Android 8+; rounded vector fallback on older supported versions. / Nuevo icono de inicio redondeado y adaptativo.
 - All optimization tools, device information, color choices and widgets are retained. / Se conservan todas las funciones anteriores.
@@ -51,7 +61,7 @@ En Android 14 o superior, la gestión de RAM abre opciones del sistema en lugar 
 
 - Native home-screen widget: used RAM, percentage, refresh and RAM management.
 - Widget values are snapshots updated manually, on app entry and by Android approximately every 30 minutes. No persistent service or continuous polling.
-- Optional one-tap background process cleanup on Android 13 and older, limited to explicitly saved, non-system apps. Configure the selection inside the app. Without a saved selection, the widget opens RAM management. On Android 14+, the button opens management instead. Closing processes may interrupt tasks or notifications; RAM changes do not prove improved performance.
+- Optional one-tap background process cleanup on Android 13 and older, limited to explicitly saved, non-system apps. Configure the selection inside the app. In v1.3, without a saved selection the widget opened RAM management (changed in v1.5). On Android 14+, the button opens management instead. Closing processes may interrupt tasks or notifications; RAM changes do not prove improved performance.
 - Interactive My device dashboard with six large summary cards. Tap CPU/GPU, RAM, storage, battery, display or system to see detailed readings; RAM, storage and battery detail screens also link to relevant maintenance actions.
 - Spanish and English language selection retained, including widget text.
 
@@ -78,6 +88,6 @@ The app supports Spanish and English. Access to usage statistics is voluntary an
 
 ## Download / Descargar
 
-Download the APK from [Releases](https://github.com/d3elusionn/J2-Core-Optimizer/releases). Beta builds are debug-signed; a different signing key may require uninstalling the earlier beta before installing a new one. Device testing of v1.4 Beta 2 is pending.
+Download the APK from [Releases](https://github.com/d3elusionn/J2-Core-Optimizer/releases). Beta builds are debug-signed; a different signing key may require uninstalling the earlier beta before installing a new one. Device testing of v1.5 is pending.
 
 [GitHub Actions](https://github.com/d3elusionn/J2-Core-Optimizer/actions) builds the APK and runs Android Lint.
