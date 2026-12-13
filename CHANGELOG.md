@@ -3,6 +3,28 @@
 All notable changes are documented here in reverse chronological order.
 Todos los cambios relevantes se documentan aquí, de la versión más reciente a la más antigua.
 
+## v1.4-beta.1 — 2026-12-12
+
+### English
+
+**Added**
+- Eight accent colors (blue, green, red, purple, pink, orange, yellow and gray) and restore-original option.
+- Persistent local color preference applied to buttons, indicators, checkboxes and widget text/action.
+
+**Changed**
+- Widget progress uses the selected accent on Android 12+ and a neutral fallback on older versions.
+- Bilingual README now lists intended device models and minimum Android requirements, distinguishing intended compatibility from verified testing.
+
+### Español
+
+**Añadido**
+- Ocho colores de acento (azul, verde, rojo, morado, rosa, naranja, amarillo y gris) y restauración del color original.
+- Preferencia local persistente para botones, indicadores, casillas de selección y texto/acción del widget.
+
+**Cambios**
+- La barra del widget usa el acento en Android 12 o superior y un color neutro en versiones anteriores.
+- README bilingüe con modelos objetivo y versiones mínimas de Android, distinguiendo compatibilidad prevista de pruebas verificadas.
+
 ## v1.3-beta.1 — 2026-12-12
 
 ### English
