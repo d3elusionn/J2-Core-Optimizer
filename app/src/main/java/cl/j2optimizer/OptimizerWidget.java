@@ -76,8 +76,8 @@ public final class OptimizerWidget extends AppWidgetProvider {
     private static String result(Context c){return c.getSharedPreferences("widget",Context.MODE_PRIVATE).getString("last_result","");}
 
     private static String size(long b){
-        if(b>=1073741824L)return String.format(Locale.US,"%.1f GB",b/1073741824.0);
-        return String.format(Locale.US,"%.0f MB",b/1048576.0);
+        if(b>=1073741824L)return String.format(Locale.US,"%.1f GiB",b/1073741824.0);
+        return String.format(Locale.US,"%.0f MiB",b/1048576.0);
     }
     private static int pct(long used,long total){return total<=0?0:(int)Math.max(0,Math.min(100,Math.round(100.0*used/total)));}
     private static long available(Context c){
@@ -106,7 +106,7 @@ public final class OptimizerWidget extends AppWidgetProvider {
         v.setTextColor(R.id.widget_settings,accent);
         v.setTextColor(R.id.widget_refresh,accent);
 
-        v.setTextColor(R.id.widget_action,0xff102027);
+        v.setTextColor(R.id.widget_action,accent);
         if(UNIVERSAL){v.setTextColor(R.id.widget_battery,accent);v.setTextColor(R.id.widget_storage,accent);}
         v.setTextViewText(R.id.widget_refresh,"↻");
         v.setContentDescription(R.id.widget_refresh,tr(c,"Actualizar","Refresh"));
@@ -119,7 +119,7 @@ public final class OptimizerWidget extends AppWidgetProvider {
         v.setOnClickPendingIntent(R.id.widget_action,quick?broadcast(c,CLEAN,4):activity(c,"ram",5));
         android.os.Bundle opts=manager.getAppWidgetOptions(id);
         int height=opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT,160);
-        boolean expanded=height>=155;
+        boolean expanded=height>=175;
         v.setViewVisibility(R.id.widget_extra,UNIVERSAL?android.view.View.VISIBLE:android.view.View.GONE);
         if(UNIVERSAL){
             Intent b=c.registerReceiver(null,new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
