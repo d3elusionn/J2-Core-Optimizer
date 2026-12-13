@@ -36,7 +36,15 @@ On Android 14+, RAM management opens system options rather than closing other ap
 
 En Android 14 o superior, la gestión de RAM abre opciones del sistema en lugar de cerrar otras apps automáticamente. En versiones anteriores Android puede ignorar solicitudes de cierre de procesos. Las lecturas de hardware, los widgets y el acceso a archivos dependen del sistema y fabricante.
 
-## v1.5 Beta 7
+## v1.5 Beta 8
+
+- Camera specifications in Device → Cameras: front, rear and any additional camera IDs exposed by Android; reported sensor resolution, maximum JPEG resolution, aperture, focal length, flash, focus and maximum video output size.
+- Camera2 metadata only: no camera opening, photo capture or CAMERA permission. Some manufacturers hide auxiliary cameras or metadata; output sizes are not guaranteed recording modes.
+- Expanded 67 bilingual facts organized by section, including camera, CPU/GPU, RAM, battery, display, storage, system, maintenance, profiles, widget, applications, settings, home and device overview. One random relevant fact per visit or refresh, avoiding immediate repeats during the activity lifetime.
+- Existing useful tips remain unchanged. No additional permissions or dependencies.
+- [Android CameraManager](https://developer.android.com/reference/android/hardware/camera2/CameraManager) and [CameraCharacteristics](https://developer.android.com/reference/android/hardware/camera2/CameraCharacteristics).
+
+## v1.5 Beta 7 (retained features)
 
 - Contextual Useful tips: bulleted advice in Clean, Free RAM, Free storage, Battery, Profiles and Widget settings.
 - Did you know?: one random fact per visit or refresh on Home and device detail pages (CPU/GPU, RAM, storage, display, system and battery). The immediately preceding fact is excluded during the activity lifetime.
