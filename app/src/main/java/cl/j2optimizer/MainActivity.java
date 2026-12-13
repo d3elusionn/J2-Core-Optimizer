@@ -32,7 +32,7 @@ import java.io.File;
 import java.util.*;
 
 public final class MainActivity extends Activity {
-    private final int BG=Color.rgb(16,24,25), PANEL=Color.rgb(26,39,40), INK=Color.rgb(239,248,245), MUTED=Color.rgb(172,196,190);
+    private final int BG=0xff111b1a, PANEL=0xff202e2c, INK=0xffedf7f3, MUTED=0xffb0c4bd;
     private int ACCENT=0xff78ddc1;
     private LinearLayout body;
     private String screen="home";
@@ -48,17 +48,96 @@ public final class MainActivity extends Activity {
     @Override protected void onDestroy(){generation++;super.onDestroy();}
     @Override public void onBackPressed(){if("spec_detail".equals(screen))specs();else if(!"home".equals(screen))home();else super.onBackPressed();}
     private GradientDrawable bg(int color,int radius){GradientDrawable g=new GradientDrawable();g.setColor(color);g.setCornerRadius(dp(radius));return g;}
-    private void base(String page,String title,String subtitle){
-        generation++;screen=page; ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.setFitsSystemWindows(true);scroll.setBackgroundColor(BG);
-        body=new LinearLayout(this);body.setOrientation(LinearLayout.VERTICAL);body.setPadding(dp(16),dp(18),dp(16),dp(24));scroll.addView(body);setContentView(scroll);
-        if("home".equals(page)||"maintenance".equals(page)||"specs".equals(page)||"preferences".equals(page))nav();else if(!"spec_detail".equals(page))button(body,tr("‹  Volver","‹  Back"),()->home());
-        text(body,title,27,INK,true);text(body,subtitle,14,MUTED,false);space(body,12);
+
+    private boolean mainPage(String page){return "home".equals(page)||"maintenance".equals(page)||"specs".equals(page)||"preferences".equals(page);}
+    private GradientDrawable surface(int color,int radius){
+        GradientDrawable d=bg(color,radius);d.setStroke(dp(1),blendColor(color,INK,8));return d;
     }
-    private TextView text(LinearLayout target,String s,int size,int color,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);t.setLineSpacing(dp(2),1f);if(bold)t.setTypeface(Typeface.DEFAULT,Typeface.BOLD);target.addView(t,new LinearLayout.LayoutParams(-1,-2));return t;}
+    private android.graphics.drawable.Drawable touchSurface(int color,int radius){
+        return new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(blendColor(color,INK,22)),surface(color,radius),null);
+    }
+    private void base(String page,String title,String subtitle){
+        generation++;screen=page;
+        LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(BG);root.setFitsSystemWindows(true);
+        ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.setClipToPadding(false);scroll.setVerticalScrollBarEnabled(false);
+        root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1f));
+        body=new LinearLayout(this);body.setOrientation(LinearLayout.VERTICAL);body.setPadding(dp(16),dp(18),dp(16),dp(18));scroll.addView(body,new ScrollView.LayoutParams(-1,-2));
+        if(!mainPage(page)&&!"spec_detail".equals(page)){TextView back=text(body,tr("‹  Volver","‹  Back"),15,ACCENT,true);back.setMinHeight(dp(44));back.setGravity(android.view.Gravity.CENTER_VERTICAL);back.setOnClickListener(v->home());back.setFocusable(true);}
+        TextView heading=text(body,title,28,INK,true);heading.setLetterSpacing(-0.025f);
+        text(body,subtitle,13,MUTED,false);space(body,18);
+        if(mainPage(page))nav(root);
+        setContentView(root);
+    }
+    private TextView text(LinearLayout target,String s,int size,int color,boolean bold){
+        TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);t.setLineSpacing(dp(2),1f);t.setTypeface(Typeface.create(bold?"sans-serif-medium":"sans-serif",Typeface.NORMAL));target.addView(t,new LinearLayout.LayoutParams(-1,-2));return t;
+    }
     private void space(LinearLayout p,int n){View v=new View(this);p.addView(v,new LinearLayout.LayoutParams(1,dp(n)));}
-    private LinearLayout card(){LinearLayout p=new LinearLayout(this);p.setOrientation(LinearLayout.VERTICAL);p.setPadding(dp(14),dp(14),dp(14),dp(14));p.setBackground(bg(PANEL,18));body.addView(p,new LinearLayout.LayoutParams(-1,-2));space(body,10);return p;}
-    private void button(LinearLayout target,String name,Runnable run){Button b=new Button(this);b.setText(name);b.setAllCaps(false);b.setTextSize(15);b.setTextColor(ACCENT);b.setGravity(android.view.Gravity.CENTER_VERTICAL|android.view.Gravity.START);b.setPadding(dp(14),dp(6),dp(12),dp(6));b.setBackground(bg(blendColor(PANEL,ACCENT,16),14));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=dp(7);b.setMinHeight(dp(44));target.addView(b,lp);b.setOnClickListener(v->run.run());}
-    private void meter(String name,String detail,int percent,String note){LinearLayout p=card();text(p,name,16,INK,true);text(p,detail,23,ACCENT,true);ProgressBar bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setProgressTintList(android.content.res.ColorStateList.valueOf(ACCENT));bar.setMax(100);bar.setProgress(Math.max(0,Math.min(100,percent)));p.addView(bar,new LinearLayout.LayoutParams(-1,dp(12)));text(p,note,13,MUTED,false);}
+    private LinearLayout card(){LinearLayout p=new LinearLayout(this);p.setOrientation(LinearLayout.VERTICAL);p.setPadding(dp(16),dp(16),dp(16),dp(16));p.setBackground(surface(PANEL,22));body.addView(p,new LinearLayout.LayoutParams(-1,-2));space(body,12);return p;}
+    private void styledButton(LinearLayout target,String name,Runnable run,boolean primary){
+        Button b=new Button(this);b.setText(name);b.setAllCaps(false);b.setTextSize(14);b.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));b.setTextColor(primary?(Color.red(ACCENT)*299+Color.green(ACCENT)*587+Color.blue(ACCENT)*114>145000?0xff111820:Color.WHITE):ACCENT);
+        b.setGravity(android.view.Gravity.CENTER);b.setPadding(dp(14),dp(8),dp(14),dp(8));b.setMinimumHeight(0);b.setMinHeight(dp(48));b.setStateListAnimator(null);
+        b.setBackground(touchSurface(primary?ACCENT:blendColor(PANEL,ACCENT,12),16));
+        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=dp(8);target.addView(b,lp);b.setOnClickListener(v->run.run());
+    }
+    private void button(LinearLayout target,String name,Runnable run){styledButton(target,name,run,false);}
+    private void primary(LinearLayout target,String name,Runnable run){styledButton(target,name,run,true);}
+    private void meter(String name,String detail,int percent,String note){LinearLayout p=card();text(p,name,15,MUTED,true);text(p,detail,25,INK,true);space(p,8);ProgressBar bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setProgressTintList(android.content.res.ColorStateList.valueOf(ACCENT));bar.setMax(100);bar.setProgress(Math.max(0,Math.min(100,percent)));p.addView(bar,new LinearLayout.LayoutParams(-1,dp(8)));space(p,6);text(p,note,13,MUTED,false);}
+    private final class Glyph extends View{
+        private final String key;private final int color;
+        Glyph(String k,int c){super(MainActivity.this);key=k;color=c;setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);}
+        @Override protected void onDraw(android.graphics.Canvas canvas){
+            super.onDraw(canvas);float scale=Math.min(getWidth(),getHeight())/24f;canvas.save();canvas.translate((getWidth()-24*scale)/2f,(getHeight()-24*scale)/2f);canvas.scale(scale,scale);
+            android.graphics.Paint p=new android.graphics.Paint(3);p.setColor(color);p.setStyle(android.graphics.Paint.Style.STROKE);p.setStrokeWidth(1.8f);p.setStrokeCap(android.graphics.Paint.Cap.ROUND);p.setStrokeJoin(android.graphics.Paint.Join.ROUND);
+            android.graphics.Path a=new android.graphics.Path();
+            switch(key){
+                case "home":a.moveTo(3,11);a.lineTo(12,3);a.lineTo(21,11);a.moveTo(5,10);a.lineTo(5,20);a.lineTo(10,20);a.lineTo(10,14);a.lineTo(14,14);a.lineTo(14,20);a.lineTo(19,20);a.lineTo(19,10);break;
+                case "maintenance":a.moveTo(4,16);a.lineTo(11,9);a.lineTo(15,13);a.lineTo(8,20);a.close();a.moveTo(14,3);a.lineTo(14,7);a.moveTo(12,5);a.lineTo(16,5);a.moveTo(20,8);a.lineTo(20,12);a.moveTo(18,10);a.lineTo(22,10);break;
+                case "specs":case "display":canvas.drawRoundRect(6,2,18,22,3,3,p);canvas.drawLine(10,18,14,18,p);break;
+                case "preferences":case "system":canvas.drawCircle(12,12,3,p);canvas.drawCircle(12,12,8,p);for(int j=0;j<8;j++){double rad=j*Math.PI/4;canvas.drawLine(12+(float)Math.cos(rad)*8,12+(float)Math.sin(rad)*8,12+(float)Math.cos(rad)*10.5f,12+(float)Math.sin(rad)*10.5f,p);}break;
+                case "cpu":case "ram":canvas.drawRoundRect(5,5,19,19,3,3,p);canvas.drawRoundRect(9,9,15,15,1,1,p);for(int j=8;j<=16;j+=4){canvas.drawLine(j,2,j,5,p);canvas.drawLine(j,19,j,22,p);canvas.drawLine(2,j,5,j,p);canvas.drawLine(19,j,22,j,p);}break;
+                case "storage":canvas.drawRoundRect(3,5,21,19,3,3,p);canvas.drawLine(3,14,21,14,p);canvas.drawCircle(17,16.5f,0.7f,p);break;
+                case "battery":canvas.drawRoundRect(5,6,19,19,3,3,p);canvas.drawLine(10,3,14,3,p);canvas.drawLine(9,12,15,12,p);break;
+                default:canvas.drawCircle(12,12,8,p);
+            }canvas.drawPath(a,p);canvas.restore();
+        }
+    }
+    private final class RamRing extends View{
+        private final int value;
+        RamRing(int p){super(MainActivity.this);value=p;setContentDescription(p+tr("% de RAM en uso","% RAM in use"));}
+        @Override protected void onDraw(android.graphics.Canvas c){
+            super.onDraw(c);float w=getWidth(),h=getHeight(),r=Math.min(w,h)*0.39f,x=w/2,y=h/2;
+            android.graphics.Paint p=new android.graphics.Paint(3);p.setStyle(android.graphics.Paint.Style.STROKE);p.setStrokeWidth(dp(7));p.setStrokeCap(android.graphics.Paint.Cap.ROUND);p.setColor(blendColor(PANEL,INK,13));c.drawCircle(x,y,r,p);
+            p.setColor(ACCENT);if(value>0)c.drawArc(x-r,y-r,x+r,y+r,-90,360f*value/100f,false,p);
+            p.setStyle(android.graphics.Paint.Style.FILL);p.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));p.setTextAlign(android.graphics.Paint.Align.CENTER);p.setTextSize(dp(21));c.drawText(value+"%",x,y+dp(7),p);
+        }
+    }
+    private void navTab(LinearLayout row,String label,String key,Runnable action){
+        boolean active=key.equals(screen);int color=active?ACCENT:MUTED;
+        LinearLayout tab=new LinearLayout(this);tab.setOrientation(LinearLayout.VERTICAL);tab.setGravity(android.view.Gravity.CENTER);tab.setPadding(dp(2),dp(5),dp(2),dp(5));tab.setBackground(touchSurface(active?blendColor(PANEL,ACCENT,15):PANEL,18));
+        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,dp(62),1);p.setMargins(dp(2),0,dp(2),0);row.addView(tab,p);
+        tab.addView(new Glyph(key,color),new LinearLayout.LayoutParams(dp(23),dp(23)));
+        TextView t=text(tab,label,11,color,active);t.setGravity(android.view.Gravity.CENTER);t.setMaxLines(1);tab.setContentDescription(label);tab.setFocusable(true);tab.setOnClickListener(v->action.run());
+    }
+    private void nav(LinearLayout root){
+        LinearLayout row=new LinearLayout(this);row.setOrientation(LinearLayout.HORIZONTAL);row.setPadding(dp(8),dp(6),dp(8),dp(6));row.setBackgroundColor(PANEL);root.addView(row,new LinearLayout.LayoutParams(-1,-2));
+        navTab(row,tr("Inicio","Home"),"home",()->home());navTab(row,tr("Limpieza","Clean"),"maintenance",()->maintenance());navTab(row,tr("Equipo","Device"),"specs",()->specs());navTab(row,tr("Ajustes","Settings"),"preferences",()->preferences());
+    }
+    private LinearLayout summaryTile(LinearLayout row,String title,String value,String note,String key,boolean last){
+        LinearLayout tile=new LinearLayout(this);tile.setOrientation(LinearLayout.VERTICAL);tile.setPadding(dp(13),dp(13),dp(13),dp(13));tile.setMinimumHeight(dp(148));tile.setBackground(touchSurface(PANEL,20));
+        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-1,1f);if(!last)lp.rightMargin=dp(10);row.addView(tile,lp);
+        LinearLayout header=new LinearLayout(this);header.setGravity(android.view.Gravity.CENTER_VERTICAL);tile.addView(header,new LinearLayout.LayoutParams(-1,-2));
+        Glyph glyph=new Glyph(key,ACCENT);glyph.setBackground(bg(blendColor(PANEL,ACCENT,14),12));glyph.setPadding(dp(4),dp(4),dp(4),dp(4));header.addView(glyph,new LinearLayout.LayoutParams(dp(32),dp(32)));
+        TextView arrow=text(header,"›",22,MUTED,false);arrow.setGravity(android.view.Gravity.END);arrow.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1f));
+        space(tile,9);text(tile,title,13,MUTED,true);space(tile,3);text(tile,value,18,INK,true);space(tile,4);text(tile,note,12,MUTED,false);
+        tile.setContentDescription(title+", "+value+", "+note+", "+tr("Ver detalles","View details"));tile.setFocusable(true);tile.setClickable(true);tile.setOnClickListener(v->specDetail(key));return tile;
+    }
+    private void actionTile(LinearLayout target,String key,String title,String subtitle,Runnable run){
+        LinearLayout row=new LinearLayout(this);row.setOrientation(LinearLayout.HORIZONTAL);row.setGravity(android.view.Gravity.CENTER_VERTICAL);row.setPadding(dp(12),dp(12),dp(12),dp(12));row.setBackground(touchSurface(blendColor(PANEL,BG,15),15));
+        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=dp(7);target.addView(row,lp);
+        Glyph g=new Glyph(key,ACCENT);row.addView(g,new LinearLayout.LayoutParams(dp(26),dp(26)));
+        LinearLayout labels=new LinearLayout(this);labels.setOrientation(LinearLayout.VERTICAL);LinearLayout.LayoutParams ll=new LinearLayout.LayoutParams(0,-2,1f);ll.leftMargin=dp(12);ll.rightMargin=dp(6);row.addView(labels,ll);text(labels,title,15,INK,true);text(labels,subtitle,12,MUTED,false);
+        TextView arrow=text(row,"›",22,MUTED,false);arrow.setLayoutParams(new LinearLayout.LayoutParams(dp(16),-2));row.setMinimumHeight(dp(60));row.setContentDescription(title+", "+subtitle);row.setFocusable(true);row.setOnClickListener(v->run.run());
+    }
     private String bytes(long x){if(x<0)return tr("Desconocido","Unknown");if(x>=1024L*MB)return String.format(Locale.US,"%.2f GiB",x/(1024.0*MB));if(x>=MB)return String.format(Locale.US,"%.0f MiB",x/(double)MB);return String.format(Locale.US,"%.0f KiB",x/1024.0);}
     private int pct(long a,long b){return b<=0?0:(int)Math.min(100,Math.max(0,Math.round(100.0*a/b)));}
 
@@ -132,12 +211,6 @@ public final class MainActivity extends Activity {
         finally{if(display!=android.opengl.EGL14.EGL_NO_DISPLAY){android.opengl.EGL14.eglMakeCurrent(display,android.opengl.EGL14.EGL_NO_SURFACE,android.opengl.EGL14.EGL_NO_SURFACE,android.opengl.EGL14.EGL_NO_CONTEXT);if(surface!=android.opengl.EGL14.EGL_NO_SURFACE)android.opengl.EGL14.eglDestroySurface(display,surface);if(context!=android.opengl.EGL14.EGL_NO_CONTEXT)android.opengl.EGL14.eglDestroyContext(display,context);android.opengl.EGL14.eglTerminate(display);}android.opengl.EGL14.eglReleaseThread();}
     }
 
-    private LinearLayout summaryTile(LinearLayout row,String title,String value,String note,String key,boolean last){
-        LinearLayout tile=new LinearLayout(this);tile.setOrientation(LinearLayout.VERTICAL);tile.setPadding(dp(13),dp(13),dp(13),dp(13));tile.setMinimumHeight(dp(124));tile.setBackground(bg(PANEL,14));
-        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-1,1f);if(!last)lp.rightMargin=dp(9);row.addView(tile,lp);
-        text(tile,title,15,ACCENT,true);space(tile,6);text(tile,value,19,INK,true);space(tile,4);text(tile,note,13,MUTED,false);
-        text(tile,tr("Ver detalles ›","View details ›"),12,ACCENT,false);tile.setContentDescription(title+", "+value+", "+note+", "+tr("Ver detalles","View details"));tile.setFocusable(true);tile.setClickable(true);tile.setOnClickListener(v->specDetail(key));return tile;
-    }
     private LinearLayout tileRow(){LinearLayout r=new LinearLayout(this);r.setOrientation(LinearLayout.HORIZONTAL);body.addView(r,new LinearLayout.LayoutParams(-1,-2));space(body,9);return r;}
     private String socSummary(){return socName();}
     private void specs(){
@@ -244,21 +317,15 @@ public final class MainActivity extends Activity {
     }
 
 
-    private void navTab(LinearLayout row,String label,String key,Runnable action){
-        TextView tab=new TextView(this);tab.setText(label);tab.setTextSize(12);tab.setGravity(android.view.Gravity.CENTER);tab.setTextColor(key.equals(screen)?ACCENT:MUTED);tab.setTypeface(Typeface.DEFAULT,key.equals(screen)?Typeface.BOLD:Typeface.NORMAL);
-        tab.setBackground(bg(key.equals(screen)?blendColor(PANEL,ACCENT,15):PANEL,12));
-        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,dp(44),1);p.setMargins(dp(2),0,dp(2),0);row.addView(tab,p);tab.setOnClickListener(v->action.run());tab.setFocusable(true);
-    }
-    private void nav(){
-        LinearLayout row=new LinearLayout(this);row.setOrientation(LinearLayout.HORIZONTAL);body.addView(row,new LinearLayout.LayoutParams(-1,-2));space(body,16);
-        navTab(row,tr("Inicio","Home"),"home",()->home());navTab(row,tr("Limpieza","Clean"),"maintenance",()->maintenance());navTab(row,tr("Equipo","Device"),"specs",()->specs());navTab(row,tr("Ajustes","Settings"),"preferences",()->preferences());
-    }
     private void preferences(){base("preferences",tr("Ajustes","Settings"),tr("Personaliza la aplicación y su widget.","Customize the app and widget."));button(body,tr("Color de acento","Accent color"),()->colorSettings());button(body,tr("Idioma","Language"),()->languageSettings());button(body,tr("Widget de inicio","Home screen widget"),()->widgetSettings());button(body,tr("Guía de optimización","Optimization guide"),()->guide());}
     private void maintenance(){
-        base("maintenance",tr("Limpieza","Clean"),tr("Herramientas para liberar espacio y revisar aplicaciones.","Tools to free storage and manage apps."));
+        base("maintenance",tr("Limpieza","Clean"),tr("Herramientas de mantenimiento","Maintenance tools"));
         LinearLayout p=card();text(p,tr("Memoria","Memory"),18,INK,true);
-        button(p,tr("Liberar RAM ahora","Free RAM now"),()->quickRam());button(p,tr("Elegir aplicaciones","Choose apps"),()->ram());
-        p=card();text(p,tr("Almacenamiento","Storage"),18,INK,true);button(p,tr("Liberar espacio","Free storage"),()->clean());button(p,tr("Analizar caché","Analyze cache"),()->cacheReport());button(p,tr("Administrar aplicaciones","Manage apps"),()->apps());
+        primary(p,tr("Liberar RAM ahora","Free RAM now"),()->quickRam());actionTile(p,"ram",tr("Elegir aplicaciones","Choose apps"),tr("Selecciona qué procesos cerrar","Select which processes to close"),()->ram());
+        p=card();text(p,tr("Almacenamiento","Storage"),18,INK,true);
+        actionTile(p,"storage",tr("Liberar espacio","Free storage"),tr("Archivos grandes y temporales","Large and temporary files"),()->clean());
+        actionTile(p,"maintenance",tr("Analizar caché","Analyze cache"),tr("Revisa el espacio por aplicación","Review storage by app"),()->cacheReport());
+        actionTile(p,"specs",tr("Administrar aplicaciones","Manage apps"),tr("Tamaño y ajustes de apps","App sizes and settings"),()->apps());
     }
     private void quickRam(){
         if(Build.VERSION.SDK_INT>=34){ram();return;}
@@ -284,15 +351,19 @@ public final class MainActivity extends Activity {
         ActivityManager am=(ActivityManager)getSystemService(ACTIVITY_SERVICE);ActivityManager.MemoryInfo m=new ActivityManager.MemoryInfo();am.getMemoryInfo(m);
         StatFs fs=new StatFs(Environment.getDataDirectory().getPath());long used=Math.max(0,m.totalMem-m.availMem);
         LinearLayout p=card();text(p,Build.MANUFACTURER+" "+Build.MODEL,19,INK,true);text(p,"Android "+Build.VERSION.RELEASE,13,MUTED,false);
-        space(p,10);text(p,tr("RAM en uso estimada","Estimated RAM in use"),14,MUTED,false);text(p,bytes(used)+" / "+bytes(m.totalMem),27,ACCENT,true);
-        ProgressBar bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setProgressTintList(android.content.res.ColorStateList.valueOf(ACCENT));bar.setMax(100);bar.setProgress(pct(used,m.totalMem));p.addView(bar,new LinearLayout.LayoutParams(-1,dp(10)));
-        text(p,bytes(m.availMem)+tr(" disponibles"," available"),14,MUTED,false);
-        button(p,Build.VERSION.SDK_INT>=34?tr("Gestionar RAM","Manage RAM"):tr("Liberar RAM ahora","Free RAM now"),()->quickRam());
+        space(p,12);
+        LinearLayout metrics=new LinearLayout(this);metrics.setOrientation(LinearLayout.HORIZONTAL);metrics.setGravity(android.view.Gravity.CENTER_VERTICAL);p.addView(metrics,new LinearLayout.LayoutParams(-1,-2));
+        RamRing ring=new RamRing(pct(used,m.totalMem));metrics.addView(ring,new LinearLayout.LayoutParams(dp(92),dp(92)));
+        LinearLayout values=new LinearLayout(this);values.setOrientation(LinearLayout.VERTICAL);LinearLayout.LayoutParams vp=new LinearLayout.LayoutParams(0,-2,1f);vp.leftMargin=dp(10);metrics.addView(values,vp);
+        text(values,tr("RAM en uso","RAM in use"),13,MUTED,false);text(values,bytes(used),27,INK,true);text(values,tr("de ","of ")+bytes(m.totalMem),13,MUTED,false);text(values,bytes(m.availMem)+tr(" disponibles"," available"),13,ACCENT,true);
+        primary(p,Build.VERSION.SDK_INT>=34?tr("Gestionar RAM","Manage RAM"):tr("Liberar RAM ahora","Free RAM now"),()->quickRam());
         LinearLayout row=tileRow();summaryTile(row,tr("Almacenamiento","Storage"),bytes(fs.getAvailableBytes()),tr("Espacio libre","Free space"),"storage",false);
         Intent battery=registerReceiver(null,new IntentFilter(Intent.ACTION_BATTERY_CHANGED));int level=battery==null?-1:battery.getIntExtra(BatteryManager.EXTRA_LEVEL,-1),scale=battery==null?-1:battery.getIntExtra(BatteryManager.EXTRA_SCALE,-1);
         summaryTile(row,tr("Batería","Battery"),level>=0&&scale>0?pct(level,scale)+"%":"—",tr("Carga actual","Current charge"),"battery",true);
         
-        button(body,tr("Herramientas de limpieza","Cleaning tools"),()->maintenance());button(body,tr("Actualizar diagnóstico","Refresh diagnostics"),()->home());
+        LinearLayout shortcuts=card();text(shortcuts,tr("Accesos rápidos","Quick actions"),16,INK,true);
+        actionTile(shortcuts,"maintenance",tr("Herramientas de limpieza","Cleaning tools"),tr("RAM, archivos y caché","RAM, files and cache"),()->maintenance());
+        actionTile(shortcuts,"specs",tr("Actualizar diagnóstico","Refresh diagnostics"),tr("Consultar los valores actuales","Read current values"),()->home());
         text(body,tr("Lecturas instantáneas. Android puede recuperar memoria en caché.","Snapshot readings. Android can reclaim cached memory."),12,MUTED,false);
     }
 
