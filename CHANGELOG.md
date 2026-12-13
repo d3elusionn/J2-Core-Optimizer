@@ -3,6 +3,24 @@
 All notable changes are documented here in reverse chronological order.
 Todos los cambios relevantes se documentan aquí, de la versión más reciente a la más antigua.
 
+## v1.5-beta.6 — 2026-12-12
+
+### English
+
+**Added**
+- Six-step Battery Health measurement guide in the app.
+- Charge counter and charger availability, manual refresh, elapsed time and charge gain progress.
+- Session readiness and explanations for missing requirements or inconsistent readings.
+
+### Español
+
+**Añadido**
+- Guía de seis pasos para medir la salud de batería.
+- Estado del contador y cargador, actualización manual, tiempo transcurrido y progreso de carga.
+- Indicaciones de sesión lista, requisitos pendientes o lecturas inconsistentes.
+
+No background monitoring or new permissions / Sin monitorización en segundo plano ni nuevos permisos. Physical tests pending / Pruebas físicas pendientes.
+
 ## v1.5-beta.5 — 2026-12-12
 
 ### English
