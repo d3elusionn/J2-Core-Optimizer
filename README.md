@@ -36,6 +36,10 @@ On Android 14+, RAM management opens system options rather than closing other ap
 
 En Android 14 o superior, la gestión de RAM abre opciones del sistema en lugar de cerrar otras apps automáticamente. En versiones anteriores Android puede ignorar solicitudes de cierre de procesos. Las lecturas de hardware, los widgets y el acceso a archivos dependen del sistema y fabricante.
 
+## v1.5 Beta 12
+
+- Improved SoC detection using hardware and board identifiers; transparent model-reference fallback for verified J2 Core variants. No new advanced tools.
+
 ## v1.5 Beta 11
 
 - Expanded offline SoC name resolver for Qualcomm Snapdragon, MediaTek Dimensity/Helio, Samsung Exynos and Google Tensor identifiers. Uses the reported commercial name when present, known chip aliases, and verified model information to resolve selected shared identifiers.
