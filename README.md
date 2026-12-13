@@ -36,7 +36,13 @@ On Android 14+, RAM management opens system options rather than closing other ap
 
 En Android 14 o superior, la gestión de RAM abre opciones del sistema en lugar de cerrar otras apps automáticamente. En versiones anteriores Android puede ignorar solicitudes de cierre de procesos. Las lecturas de hardware, los widgets y el acceso a archivos dependen del sistema y fabricante.
 
-## v1.5 Beta 5
+## v1.5 Beta 6
+
+- In-app bilingual Battery Health walkthrough with six steps, charge-counter availability, charger status, refresh button, elapsed time and charge progress.
+- Session status explains missing requirements, expired sessions or inconsistent readings. No background monitoring; unplugging while the app is closed cannot be detected automatically.
+- To measure: verify original capacity, plug in at 80% or below, start measurement, charge at least 20 percentage points over at least 10 minutes without unplugging, refresh and finish while still connected, then repeat during normal charging sessions. No need to charge to 100% or discharge to 0%.
+
+## v1.5 Beta 5 (retained features)
 
 - Battery Health: estimated maximum capacity relative to original capacity, in percent and mAh. Uses readable driver full-charge/design capacity first, then the median of up to 12 manually recorded charging sessions, then a preliminary estimate from Android's remaining charge counter at 50% charge or higher.
 - Original capacity is taken from the driver when available, a small model lookup (Galaxy J2 Core/J2 Prime 2600 mAh, A11 4000 mAh, A02 5000 mAh), or a user-entered override. Typical model capacity is not a guaranteed individual battery rating.
