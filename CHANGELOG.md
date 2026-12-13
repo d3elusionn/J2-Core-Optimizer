@@ -3,6 +3,28 @@
 All notable changes are documented here in reverse chronological order.
 Todos los cambios relevantes se documentan aquí, de la versión más reciente a la más antigua.
 
+## v1.5-beta.11 — 2026-12-12
+
+### English
+
+**Improved**
+- Offline commercial processor name resolution across multiple chipset manufacturers, with known aliases and selected verified device matches for ambiguous identifiers.
+- MT6878 is resolved to Dimensity 7300 on confirmed Moto G86/G86 Power models; shared identifiers otherwise display a family rather than an invented exact variant.
+- Raw chip codes are retained, duplicate identifiers removed, and CPU facts use the same resolver.
+- Consistent spacing between cards, buttons and device summary rows; unified back button in device details.
+
+### Español
+
+**Mejorado**
+- Identificación local de nombres comerciales de procesadores de distintos fabricantes, mediante equivalencias y coincidencias verificadas para determinados códigos compartidos.
+- MT6878 se identifica como Dimensity 7300 en los modelos Moto G86/G86 Power correspondientes; en otros equipos con códigos compartidos se indica la familia en lugar de inventar la variante exacta.
+- Se conservan los códigos originales, se eliminan identificadores duplicados y se usa el mismo resolvedor en las curiosidades de CPU.
+- Separación uniforme entre tarjetas, botones y filas de resumen; botón de retroceso unificado en detalles del dispositivo.
+
+**Limitations / Limitaciones**
+- The offline chipset reference is not exhaustive. Unknown commercial names are explicitly unavailable. Physical testing pending.
+- El catálogo local de chips no es exhaustivo. Los nombres comerciales desconocidos se indican como no disponibles. Pruebas físicas pendientes.
+
 ## v1.5-beta.10 — 2026-12-12
 
 ### English
