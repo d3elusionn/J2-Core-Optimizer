@@ -3,6 +3,28 @@
 All notable changes are documented here in reverse chronological order.
 Todos los cambios relevantes se documentan aquí, de la versión más reciente a la más antigua.
 
+## v1.5-beta.2 — 2026-12-12
+
+### English
+
+**Changed**
+- Fixed bottom navigation with native line icons for Home, Clean, Device and Settings.
+- Circular RAM usage indicator, clearer primary action and quick-action rows.
+- Rounded cards, improved typography, spacing, touch feedback and grouped settings.
+- Refined hardware detail rows and widget typography.
+- Retained previous functionality, accent colors and language choices. No new runtime dependencies or permissions.
+
+### Español
+
+**Cambios**
+- Navegación inferior fija con iconos lineales nativos para Inicio, Limpieza, Equipo y Ajustes.
+- Indicador circular de uso de RAM, acción principal destacada y accesos rápidos.
+- Tarjetas redondeadas, mejor tipografía, espaciado, respuesta táctil y ajustes agrupados.
+- Detalles de hardware y tipografía del widget más claros.
+- Se conservan las funciones, colores e idiomas anteriores. Sin nuevas dependencias ni permisos.
+
+Physical device testing pending / Pruebas físicas pendientes.
+
 ## v1.5-beta.1 — 2026-12-12
 
 ### English
