@@ -3,6 +3,32 @@
 All notable changes are documented here in reverse chronological order.
 Todos los cambios relevantes se documentan aquí, de la versión más reciente a la más antigua.
 
+## v1.5-beta.4 — 2026-12-12
+
+### English
+
+**Changed**
+- Minimal two-tone launcher mark and silent widget refresh after RAM action; no popup or inline cleanup message.
+- Back history for nested screens; rescans when returning to file results.
+- Battery health condition and estimated capacity ratio only when full/design readings are accessible.
+- Profiles report verified brightness, screen timeout and optional auto-sync changes, with restoration of saved values. Performance requests background cleanup and clears own cache. Display authorization continues the selected profile on return. Auto-sync pause is opt-in and may delay updates.
+- Ported light/dark themes and Performance, Balanced and Battery life profiles to J2 Core.
+
+**Limitations**
+- No guaranteed RAM/performance gain, no forced system battery saver or CPU clock changes; capacity health may be unavailable. Physical-device tests pending.
+
+### Español
+
+**Cambios**
+- Icono de lanzamiento minimalista de dos tonos y widget silencioso tras liberar RAM; sin mensajes emergentes ni texto adicional.
+- Historial de retroceso en pantallas anidadas; se vuelve a analizar la carpeta al regresar a resultados.
+- Estado de salud de batería y relación de capacidad estimada solo cuando el controlador informa ambas capacidades.
+- Perfiles con resultado verificable de brillo, tiempo de pantalla y sincronización opcional, con restauración de valores guardados. Rendimiento solicita cierre de procesos y limpia caché propia. El perfil continúa al volver de autorizar ajustes. Pausar sincronización es opcional y puede retrasar actualizaciones.
+- Se incorporan temas claro/oscuro y perfiles Rendimiento, Equilibrio y Autonomía al J2 Core.
+
+**Limitaciones**
+- No se garantiza ganar RAM o rendimiento; no se fuerza el ahorro del sistema ni se cambia la frecuencia de CPU. La salud de capacidad puede no estar disponible. Pruebas físicas pendientes.
+
 ## v1.5-beta.3 — 2026-12-12
 
 ### English
