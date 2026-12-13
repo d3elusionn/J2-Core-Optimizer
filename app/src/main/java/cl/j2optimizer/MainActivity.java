@@ -86,7 +86,7 @@ public final class MainActivity extends Activity {
         private final String key;private final int color;
         Glyph(String k,int c){super(MainActivity.this);key=k;color=c;setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);}
         @Override protected void onDraw(android.graphics.Canvas canvas){
-            super.onDraw(canvas);float scale=Math.min(getWidth(),getHeight())/24f;canvas.save();canvas.translate((getWidth()-24*scale)/2f,(getHeight()-24*scale)/2f);canvas.scale(scale,scale);
+            super.onDraw(canvas);float scale=Math.max(0,Math.min(getWidth()-getPaddingLeft()-getPaddingRight(),getHeight()-getPaddingTop()-getPaddingBottom()))/24f;canvas.save();canvas.translate((getWidth()-24*scale)/2f,(getHeight()-24*scale)/2f);canvas.scale(scale,scale);
             android.graphics.Paint p=new android.graphics.Paint(3);p.setColor(color);p.setStyle(android.graphics.Paint.Style.STROKE);p.setStrokeWidth(1.8f);p.setStrokeCap(android.graphics.Paint.Cap.ROUND);p.setStrokeJoin(android.graphics.Paint.Join.ROUND);
             android.graphics.Path a=new android.graphics.Path();
             switch(key){
@@ -178,7 +178,7 @@ public final class MainActivity extends Activity {
         });}
     }
     private String known(String value){return value==null||value.trim().isEmpty()||"unknown".equalsIgnoreCase(value)?tr("No disponible","Unavailable"):value;}
-    private void detail(LinearLayout p,String label,String value){text(p,label,13,MUTED,false);text(p,known(value),17,INK,true);space(p,6);}
+    private void detail(LinearLayout p,String label,String value){text(p,label,12,MUTED,false);text(p,known(value),16,INK,true);space(p,10);View rule=new View(this);rule.setBackgroundColor(blendColor(PANEL,INK,10));p.addView(rule,new LinearLayout.LayoutParams(-1,dp(1)));space(p,10);}
     private long sysLong(String path){
         try(java.io.BufferedReader reader=new java.io.BufferedReader(new java.io.FileReader(path))){return Long.parseLong(reader.readLine().trim());}catch(Exception e){return -1;}
     }
@@ -317,7 +317,19 @@ public final class MainActivity extends Activity {
     }
 
 
-    private void preferences(){base("preferences",tr("Ajustes","Settings"),tr("Personaliza la aplicación y su widget.","Customize the app and widget."));button(body,tr("Color de acento","Accent color"),()->colorSettings());button(body,tr("Idioma","Language"),()->languageSettings());button(body,tr("Widget de inicio","Home screen widget"),()->widgetSettings());button(body,tr("Guía de optimización","Optimization guide"),()->guide());}
+    private void preferences(){
+        base("preferences",tr("Ajustes","Settings"),tr("Personaliza tu experiencia","Customize your experience"));
+        LinearLayout p=card();text(p,tr("Apariencia","Appearance"),18,INK,true);
+        
+        actionTile(p,"preferences",tr("Color de acento","Accent color"),tr("Personaliza los elementos destacados","Customize highlights"),()->colorSettings());
+        actionTile(p,"system",tr("Idioma","Language"),tr("Español, English o sistema","Spanish, English or system"),()->languageSettings());
+        p=card();text(p,tr("Herramientas","Tools"),18,INK,true);
+        actionTile(p,"specs",tr("Widget de inicio","Home screen widget"),tr("Configura el acceso directo","Configure the shortcut"),()->widgetSettings());
+        
+        actionTile(p,"system",tr("Guía de optimización","Optimization guide"),tr("Recomendaciones y ajustes","Recommendations and settings"),()->guide());
+        text(body,"J2 Core Optimizer v1.5 Beta 2",13,MUTED,true);
+        text(body,tr("Desarrollada con ChatGPT (GPT-6.2).","Developed with ChatGPT (GPT-6.2)."),12,MUTED,false);
+    }
     private void maintenance(){
         base("maintenance",tr("Limpieza","Clean"),tr("Herramientas de mantenimiento","Maintenance tools"));
         LinearLayout p=card();text(p,tr("Memoria","Memory"),18,INK,true);
