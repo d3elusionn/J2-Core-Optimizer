@@ -229,12 +229,7 @@ public final class MainActivity extends Activity {
     }
 
     private String deviceFactName(){
-        String code=Build.MODEL==null?"":Build.MODEL.toUpperCase(Locale.ROOT);
         String maker=Build.MANUFACTURER==null?"":Build.MANUFACTURER;
-        if("samsung".equalsIgnoreCase(maker)){
-            if(code.startsWith("SM-J260"))return "Galaxy J2 Core";
-            if(code.startsWith("SM-A115"))return "Galaxy A11";
-        }
         String raw=Build.MODEL;
         if(raw==null||raw.trim().isEmpty()||Build.UNKNOWN.equalsIgnoreCase(raw))return tr("tu dispositivo","your device");
         if(maker.isEmpty()||Build.UNKNOWN.equalsIgnoreCase(maker)||raw.toLowerCase(Locale.ROOT).startsWith(maker.toLowerCase(Locale.ROOT)))return raw;
@@ -242,13 +237,12 @@ public final class MainActivity extends Activity {
     }
     private List<String> deviceFacts(String key){
         ArrayList<String> facts=new ArrayList<>();
-        String name=deviceFactName(),code=Build.MODEL==null?"":Build.MODEL.toUpperCase(Locale.ROOT);
-        boolean samsung="samsung".equalsIgnoreCase(Build.MANUFACTURER),j2=samsung&&code.startsWith("SM-J260"),a11=samsung&&code.startsWith("SM-A115");
+        String name=deviceFactName();
         try{
             switch(key){
                 case "home":case "specs":
-                    if(j2)facts.add(tr("Samsung presentó el Galaxy J2 Core en 2018 como su primer teléfono con Android Go.","Samsung introduced the Galaxy J2 Core in 2018 as its first Android Go phone."));
-                    if(a11)facts.add(tr("Samsung presentó el Galaxy A11 en Chile en 2020 como parte de su serie Galaxy A.","Samsung introduced the Galaxy A11 in Chile in 2020 as part of its Galaxy A series."));
+
+
                     facts.add(name+tr(" utiliza Android "," runs Android ")+Build.VERSION.RELEASE+tr(". La versión instalada puede ser distinta de la original de fábrica.",". The installed version may differ from the original factory version."));
                     break;
                 case "cpu":
@@ -256,8 +250,7 @@ public final class MainActivity extends Activity {
                     if(cores>0)facts.add(name+tr(" permite a esta app utilizar hasta "," exposes up to ")+cores+tr(" núcleos disponibles en esta lectura; no todos tienen por qué trabajar al mismo tiempo."," available cores to this app in this reading; they do not all have to work at the same time."));
                     String raw=rawSoc();
                     if(raw!=null&&!raw.trim().isEmpty()&&!Build.UNKNOWN.equalsIgnoreCase(raw)){
-                        String friendly=socName();
-                        if(!friendly.equalsIgnoreCase(raw)&&!friendly.equals(tr("No disponible","Unavailable")))facts.add(tr("El procesador identificado de ","The identified processor in ")+name+tr(" es "," is ")+friendly+tr(". Su código reportado es ",". Its reported identifier is ")+raw+".");
+                        facts.add(tr("El identificador de hardware que Android reporta en ","The hardware identifier Android reports on ")+name+tr(" es "," is ")+raw+tr(". Puede ser un código técnico y no el nombre comercial del procesador.",". It may be a technical code rather than the processor marketing name."));
                     }
                     if(Build.SUPPORTED_ABIS!=null&&Build.SUPPORTED_ABIS.length>0)facts.add(name+tr(" reporta "," reports ")+Build.SUPPORTED_ABIS[0]+tr(" como ABI preferida de Android. La ABI indica el tipo de código nativo que puede ejecutar el sistema."," as its preferred Android ABI. The ABI describes the type of native code the system can run."));
                     break;
@@ -275,27 +268,32 @@ public final class MainActivity extends Activity {
                     break;
                 }
                 case "battery":{
-                    if(j2)facts.add(tr("El Galaxy J2 Core se comercializó con una batería típica de 2.600 mAh. La capacidad de tu batería actual puede ser distinta.","The Galaxy J2 Core shipped with a typical 2,600 mAh battery. Your current battery capacity may differ."));
-                    if(a11)facts.add(tr("El Galaxy A11 se comercializó con una batería típica de 4.000 mAh. La salud de batería depende de la capacidad actual, no solo del diseño.","The Galaxy A11 shipped with a typical 4,000 mAh battery. Battery health depends on current capacity, not only design capacity."));
+
+
                     BatteryEstimate e=new BatteryEstimate(this);double design=e.design();
-                    if(!j2&&!a11&&design>0&&"driver".equals(e.designSource()))facts.add(tr("El controlador de batería de ","The battery driver on ")+name+tr(" reporta una capacidad de diseño de "," reports a design capacity of ")+String.format(Locale.getDefault(),"%.0f mAh",design)+tr(". Es la referencia original, no la carga restante.",". This is the design reference, not remaining charge."));
+                    if(design>0&&"driver".equals(e.designSource()))facts.add(tr("El controlador de batería de ","The battery driver on ")+name+tr(" reporta una capacidad de diseño de "," reports a design capacity of ")+String.format(Locale.getDefault(),"%.0f mAh",design)+tr(". Es la referencia original, no la carga restante.",". This is the design reference, not remaining charge."));
                     Intent b=registerReceiver(null,new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
                     if(b!=null){int voltage=b.getIntExtra(BatteryManager.EXTRA_VOLTAGE,-1);if(voltage>0)facts.add(tr("El voltaje actual de la batería de ","The current battery voltage on ")+name+tr(" es "," is ")+String.format(Locale.getDefault(),"%.2f V",voltage/1000.0)+tr(". Varía con la carga y el uso.",". It varies with charge and use."));}
                     break;
                 }
                 case "display":{
-                    if(j2)facts.add(tr("El Galaxy J2 Core se presentó con pantalla de 5 pulgadas y resolución qHD de 540 × 960 píxeles.","The Galaxy J2 Core launched with a 5-inch qHD display of 540 × 960 pixels."));
-                    if(a11)facts.add(tr("La pantalla Infinity-O de 6,4 pulgadas del Galaxy A11 tiene una abertura para la cámara frontal.","The Galaxy A11's 6.4-inch Infinity-O display has an opening for the front camera."));
+
+
                     android.view.Display.Mode mode=getWindowManager().getDefaultDisplay().getMode();
                     if(mode.getPhysicalWidth()>0&&mode.getPhysicalHeight()>0){
                         double pixels=(double)mode.getPhysicalWidth()*mode.getPhysicalHeight()/1000000.0;
                         facts.add(tr("La resolución del modo activo de ","The active display mode on ")+name+tr(" contiene aproximadamente "," contains about ")+String.format(Locale.getDefault(),"%.2f",pixels)+tr(" millones de píxeles por imagen."," million pixels per image."));
                     }
+                    if(mode.getPhysicalWidth()>0&&mode.getPhysicalHeight()>0){
+                        double ratio=(double)Math.max(mode.getPhysicalWidth(),mode.getPhysicalHeight())/Math.min(mode.getPhysicalWidth(),mode.getPhysicalHeight());
+                        facts.add(tr("La proporción del modo activo de pantalla de ","The active display mode aspect ratio on ")+name+tr(" es aproximadamente "," is approximately ")+String.format(Locale.getDefault(),"%.2f:1",ratio)+tr(". Influye en cómo se distribuye el contenido.",". It affects how content is laid out."));
+                    }
                     if(mode.getRefreshRate()>0)facts.add(name+tr(" informa "," reports ")+String.format(Locale.getDefault(),"%.1f Hz",mode.getRefreshRate())+tr(" en el modo activo de pantalla. No es lo mismo que los FPS de un juego."," in its active display mode. This is not the same as a game's FPS."));
                     break;
                 }
                 case "camera":{
-                    if(a11)facts.add(tr("El Galaxy A11 se comercializó con tres lentes traseras. Android puede exponer menos cámaras a aplicaciones de terceros.","The Galaxy A11 shipped with three rear lenses. Android may expose fewer cameras to third-party apps."));
+                    facts.addAll(detectedCameraFacts);
+
                     PackageManager pm=getPackageManager();
                     if(pm.hasSystemFeature(PackageManager.FEATURE_CAMERA_FRONT))facts.add(name+tr(" anuncia una cámara frontal mediante Android. Su resolución real de salida depende de los modos que exponga el controlador."," advertises a front camera through Android. Actual output resolution depends on the modes exposed by the driver."));
                     if(pm.hasSystemFeature(PackageManager.FEATURE_CAMERA_FLASH))facts.add(name+tr(" anuncia compatibilidad con flash. El flash y la estabilización de imagen son funciones independientes."," advertises flash support. Flash and image stabilization are independent functions."));
@@ -314,20 +312,20 @@ public final class MainActivity extends Activity {
         }catch(Exception ignored){}
         return facts;
     }
+    private final List<String> detectedCameraFacts=new ArrayList<>();
+
     private void showFact(String key){
         ArrayList<String> local=new ArrayList<>(new LinkedHashSet<>(deviceFacts(key)));
         ArrayList<String> general=new ArrayList<>(Arrays.asList(funFacts(key)));
         String last=lastFact.get(key);
         local.remove(last);general.remove(last);
-        // Prefer personalized facts. Mix in a relevant general fact when possible.
-        boolean useLocal=!local.isEmpty()&&(last==null||general.isEmpty()||educationRandom.nextInt(3)!=0);
+        boolean useLocal=!local.isEmpty();
         List<String> pool=useLocal?local:general;
-        if(pool.isEmpty())pool=local;
         if(pool.isEmpty())return;
         String selected=pool.get(educationRandom.nextInt(pool.size()));
         lastFact.put(key,selected);
         LinearLayout p=educationCard(tr("¿Sabías que…?","Did you know?"),"system");
-        if(useLocal){text(p,tr("Sobre tu dispositivo","About your device")+" · "+deviceFactName(),12,MUTED,true);space(p,5);}
+        if(useLocal){text(p,tr("Detectado en tu dispositivo","Detected on your device")+" · "+deviceFactName(),12,MUTED,true);space(p,5);}
         text(p,selected,13,INK,false);
     }
 
@@ -638,6 +636,7 @@ public final class MainActivity extends Activity {
         return tr("Externa u otra","External or other");
     }
     private void cameraDetails(){
+        detectedCameraFacts.clear();
         final LinearLayout panel=card();text(panel,tr("Cámaras detectadas","Detected cameras"),20,INK,true);
         final TextView loading=text(panel,tr("Consultando metadatos…","Reading metadata…"),14,MUTED,false);
         final int gen=generation;
@@ -672,9 +671,13 @@ public final class MainActivity extends Activity {
             runOnUiThread(()->{
                 if(gen!=generation||isFinishing())return;
                 loading.setVisibility(View.GONE);
-                if(rows.isEmpty()){text(panel,tr("No se pudieron consultar las cámaras en este dispositivo.","Could not query cameras on this device."),14,MUTED,false);return;}
+                if(rows.isEmpty()){text(panel,tr("No se pudieron consultar las cámaras en este dispositivo.","Could not query cameras on this device."),14,MUTED,false);showFact("camera");return;}
                 Collections.sort(rows,(a,b)->{int c=a[0].compareTo(b[0]);return c!=0?c:a[1].compareTo(b[1]);});
                 for(String[] r:rows){
+                    String cameraName=tr("La cámara ","The ")+r[0]+tr(" (ID "," camera (ID ")+r[1]+")";
+                    if(r[4]!=null)detectedCameraFacts.add(cameraName+tr(" de tu equipo reporta una salida JPEG de hasta "," on your device reports JPEG output up to ")+r[4]+tr(". No equivale necesariamente a su resolución publicitada.",". This need not equal its advertised resolution."));
+                    if(r[5]!=null)detectedCameraFacts.add(cameraName+tr(" reporta una apertura de "," reports an aperture of ")+r[5]+tr(". Un número f menor representa una apertura relativa mayor.",". A smaller f-number means a larger relative aperture."));
+                    if(r[9]!=null)detectedCameraFacts.add(cameraName+tr(" reporta un tamaño de salida de video de hasta "," reports video output size up to ")+r[9]+tr(". Esto no garantiza una velocidad de grabación concreta.",". This does not guarantee a particular recording frame rate."));
                     LinearLayout p=new LinearLayout(this);p.setOrientation(LinearLayout.VERTICAL);p.setPadding(dp(12),dp(12),dp(12),dp(12));p.setBackground(surface(blendColor(PANEL,BG,15),16));panel.addView(p,new LinearLayout.LayoutParams(-1,-2));space(panel,10);
                     text(p,r[0]+" · ID "+r[1],18,ACCENT,true);text(p,r[2],12,MUTED,false);space(p,10);
                     detail(p,tr("Resolución del sensor reportada","Reported sensor resolution"),r[3]);
@@ -686,6 +689,7 @@ public final class MainActivity extends Activity {
                     detail(p,tr("Tamaño de salida de video máximo","Maximum video output size"),r[9]);
                 }
                 text(panel,tr("Android puede ocultar lentes auxiliares o limitar los metadatos. Los tamaños reportados no garantizan los modos de grabación de la app de cámara. No se abre la cámara ni se toman fotografías.","Android may hide auxiliary lenses or limit metadata. Reported sizes do not guarantee recording modes in the camera app. No camera is opened and no photos are taken."),12,MUTED,false);
+                showFact("camera");
             });
         }).start();
     }
@@ -757,7 +761,7 @@ public final class MainActivity extends Activity {
         if("battery".equals(key))button(body,tr("Ajustes de batería","Battery settings"),()->open(Settings.ACTION_BATTERY_SAVER_SETTINGS,Settings.ACTION_SETTINGS));
         button(body,tr("Actualizar información","Refresh information"),()->specDetail(key));
         if("battery".equals(key))showTips("battery");
-        showFact(key);
+        if(!"camera".equals(key))showFact(key);
     }
 
 
@@ -774,7 +778,7 @@ public final class MainActivity extends Activity {
         
         actionTile(p,"maintenance",tr("Perfiles de optimización","Optimization profiles"),profileName(),()->profiles());
         actionTile(p,"system",tr("Guía de optimización","Optimization guide"),tr("Recomendaciones y ajustes","Recommendations and settings"),()->guide());
-        text(body,"J2 Core Optimizer v1.5 Beta 9",13,MUTED,true);
+        text(body,"J2 Core Optimizer v1.5 Beta 10",13,MUTED,true);
         text(body,tr("Desarrollada con ChatGPT (GPT-6.2).","Developed with ChatGPT (GPT-6.2)."),12,MUTED,false);showFact("preferences");
     }
     private void maintenance(){
