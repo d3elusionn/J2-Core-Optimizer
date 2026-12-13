@@ -1,0 +1,113 @@
+package cl.j2optimizer;
+
+import android.app.ActivityManager;
+import android.app.PendingIntent;
+import android.appwidget.AppWidgetManager;
+import android.appwidget.AppWidgetProvider;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageManager;
+import android.os.BatteryManager;
+import android.os.Build;
+import android.os.Environment;
+import android.os.StatFs;
+import android.widget.RemoteViews;
+import android.widget.Toast;
+import java.util.*;
+
+public final class OptimizerWidget extends AppWidgetProvider {
+    private static final String REFRESH="cl.j2optimizer.widget.REFRESH";
+    private static final String CLEAN="cl.j2optimizer.widget.CLEAN";
+    static final String ENTRY="optimizer_entry";
+    private static final boolean UNIVERSAL=false;
+    static Set<String> selected(Context c){
+        return new HashSet<>(c.getSharedPreferences("widget",Context.MODE_PRIVATE).getStringSet("packages",Collections.emptySet()));
+    }
+    static void save(Context c,Set<String> set){
+        c.getSharedPreferences("widget",Context.MODE_PRIVATE).edit().putStringSet("packages",new HashSet<>(set)).apply();refresh(c);
+    }
+    private static boolean english(Context c){
+        String l=c.getSharedPreferences("MainActivity",Context.MODE_PRIVATE).getString("language","system");
+        return "en".equals(l)||("system".equals(l)&&!"es".equals(Locale.getDefault().getLanguage()));
+    }
+    private static String tr(Context c,String es,String en){return english(c)?en:es;}
+    private static String size(long b){
+        if(b>=1073741824L)return String.format(Locale.US,"%.1f GB",b/1073741824.0);
+        return String.format(Locale.US,"%.0f MB",b/1048576.0);
+    }
+    private static int pct(long used,long total){return total<=0?0:(int)Math.max(0,Math.min(100,Math.round(100.0*used/total)));}
+    private static long available(Context c){
+        ActivityManager.MemoryInfo m=new ActivityManager.MemoryInfo();((ActivityManager)c.getSystemService(Context.ACTIVITY_SERVICE)).getMemoryInfo(m);return m.availMem;
+    }
+    private static PendingIntent activity(Context c,String entry,int code){
+        Intent i=new Intent(c,MainActivity.class).putExtra(ENTRY,entry).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        return PendingIntent.getActivity(c,code,i,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+    }
+    private static PendingIntent broadcast(Context c,String action,int code){
+        return PendingIntent.getBroadcast(c,code,new Intent(c,OptimizerWidget.class).setAction(action),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+    }
+    static void refresh(Context c){
+        AppWidgetManager m=AppWidgetManager.getInstance(c);
+        int[] ids=m.getAppWidgetIds(new ComponentName(c,OptimizerWidget.class));
+        for(int id:ids)render(c,m,id);
+    }
+    private static void render(Context c,AppWidgetManager manager,int id){
+        RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.optimizer_widget);
+        ActivityManager.MemoryInfo m=new ActivityManager.MemoryInfo();((ActivityManager)c.getSystemService(Context.ACTIVITY_SERVICE)).getMemoryInfo(m);
+        long used=Math.max(0,m.totalMem-m.availMem);int p=pct(used,m.totalMem);
+        v.setTextViewText(R.id.widget_ram,tr(c,"RAM usada","RAM used")+": "+size(used)+" · "+p+"%");
+        v.setProgressBar(R.id.widget_progress,100,p,false);
+        v.setTextViewText(R.id.widget_refresh,"↻");
+        v.setContentDescription(R.id.widget_refresh,tr(c,"Actualizar","Refresh"));
+        v.setTextViewText(R.id.widget_settings,tr(c,"Configurar","Configure"));
+        v.setTextViewText(R.id.widget_action,Build.VERSION.SDK_INT>=34?tr(c,"Gestionar RAM","Manage RAM"):tr(c,"Liberar RAM","Free RAM"));
+        v.setOnClickPendingIntent(R.id.widget_refresh,broadcast(c,REFRESH,1));
+        v.setOnClickPendingIntent(R.id.widget_settings,activity(c,"widget",2));
+        v.setOnClickPendingIntent(R.id.widget_ram,activity(c,"spec_ram",3));
+        boolean quick=Build.VERSION.SDK_INT<34&&!selected(c).isEmpty();
+        v.setOnClickPendingIntent(R.id.widget_action,quick?broadcast(c,CLEAN,4):activity(c,"ram",5));
+        if(UNIVERSAL){
+            Intent b=c.registerReceiver(null,new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+            int level=b==null?-1:b.getIntExtra(BatteryManager.EXTRA_LEVEL,-1),scale=b==null?-1:b.getIntExtra(BatteryManager.EXTRA_SCALE,-1),temp=b==null?Integer.MIN_VALUE:b.getIntExtra(BatteryManager.EXTRA_TEMPERATURE,Integer.MIN_VALUE);
+            v.setTextViewText(R.id.widget_battery,tr(c,"Batería","Battery")+": "+(level>=0&&scale>0?pct(level,scale)+"%":"—"));
+            v.setTextViewText(R.id.widget_temp,tr(c,"Temperatura","Temperature")+": "+(temp==Integer.MIN_VALUE?"—":String.format(Locale.US,"%.1f °C",temp/10.0)));
+            StatFs disk=new StatFs(Environment.getDataDirectory().getPath());long dused=disk.getTotalBytes()-disk.getAvailableBytes();
+            v.setTextViewText(R.id.widget_storage,tr(c,"Ocupado","Used storage")+": "+size(dused)+" · "+pct(dused,disk.getTotalBytes())+"%");
+            v.setOnClickPendingIntent(R.id.widget_battery,activity(c,"spec_battery",6));
+            v.setOnClickPendingIntent(R.id.widget_temp,activity(c,"spec_battery",6));
+            v.setOnClickPendingIntent(R.id.widget_storage,activity(c,"spec_storage",7));
+        }else{
+            v.setViewVisibility(R.id.widget_extra,android.view.View.GONE);
+        }
+        v.setTextViewText(R.id.widget_time,tr(c,"Medición ","Reading ")+android.text.format.DateFormat.getTimeFormat(c).format(new Date()));
+        manager.updateAppWidget(id,v);
+    }
+    @Override public void onUpdate(Context c,AppWidgetManager m,int[] ids){for(int id:ids)render(c,m,id);}
+    @Override public void onAppWidgetOptionsChanged(Context c,AppWidgetManager m,int id,android.os.Bundle options){render(c,m,id);}
+    @Override public void onReceive(Context c,Intent i){
+        String action=i.getAction();
+        if(REFRESH.equals(action)){refresh(c);return;}
+        if(CLEAN.equals(action)){
+            if(Build.VERSION.SDK_INT>=34){refresh(c);return;}
+            Set<String> packages=selected(c);if(packages.isEmpty()){refresh(c);return;}
+            final PendingResult pending=goAsync();
+            Context app=c.getApplicationContext();
+            new Thread(()->{
+                try{
+                    long before=available(app);int requests=0;PackageManager pm=app.getPackageManager();ActivityManager am=(ActivityManager)app.getSystemService(Context.ACTIVITY_SERVICE);
+                    for(String pkg:packages){
+                        try{ApplicationInfo a=pm.getApplicationInfo(pkg,0);if(pkg.equals(app.getPackageName())||(a.flags&(ApplicationInfo.FLAG_SYSTEM|ApplicationInfo.FLAG_UPDATED_SYSTEM_APP))!=0||pm.getLaunchIntentForPackage(pkg)==null)continue;am.killBackgroundProcesses(pkg);requests++;}catch(Exception ignored){}
+                    }
+                    Thread.sleep(1200);
+                    long after=available(app);int count=requests;
+                    String message=tr(app,"Solicitudes: ","Requests: ")+count+" · "+tr(app,"RAM disponible: ","Available RAM: ")+size(before)+" → "+size(after);
+                    refresh(app);new android.os.Handler(android.os.Looper.getMainLooper()).post(()->Toast.makeText(app,message,Toast.LENGTH_LONG).show());
+                }catch(Exception ignored){}finally{pending.finish();}
+            }).start();return;
+        }
+        super.onReceive(c,i);
+    }
+}
