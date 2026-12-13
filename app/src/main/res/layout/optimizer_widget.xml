@@ -9,7 +9,7 @@
 <TextView android:id="@+id/widget_storage" android:layout_width="match_parent" android:layout_height="25dp" android:textColor="#BBD2FF" android:textSize="13sp" android:maxLines="1" android:gravity="center_vertical"/>
 </LinearLayout>
 <TextView android:id="@+id/widget_ram" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" android:maxLines="2"/>
-<ProgressBar android:id="@+id/widget_progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="10dp" android:max="100" android:progressTint="#78DDC1"/>
+<ProgressBar android:id="@+id/widget_progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="10dp" android:max="100" android:progressTint="#D0D9DE"/>
 <TextView android:id="@+id/widget_time" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#D0D9DE" android:textSize="10sp" android:maxLines="1"/>
 <TextView android:id="@+id/widget_action" android:layout_width="match_parent" android:layout_height="40dp" android:layout_marginTop="5dp" android:gravity="center" android:background="@drawable/widget_action_bg" android:textColor="#102027" android:textSize="14sp" android:textStyle="bold"/>
 </LinearLayout>
