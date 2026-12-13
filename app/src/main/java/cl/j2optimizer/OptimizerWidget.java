@@ -15,7 +15,6 @@ import android.os.Build;
 import android.os.Environment;
 import android.os.StatFs;
 import android.widget.RemoteViews;
-import android.widget.Toast;
 import java.util.*;
 
 public final class OptimizerWidget extends AppWidgetProvider {
@@ -139,7 +138,7 @@ public final class OptimizerWidget extends AppWidgetProvider {
         }else{
             v.setViewVisibility(R.id.widget_extra,android.view.View.GONE);
         }
-        v.setTextViewText(R.id.widget_time,result(c));v.setViewVisibility(R.id.widget_time,!result(c).isEmpty()&&height>=200?android.view.View.VISIBLE:android.view.View.GONE);v.setContentDescription(R.id.widget_action,tr(c,"Liberar RAM","Free RAM")+(result(c).isEmpty()?"":": "+result(c)));
+        v.setTextViewText(R.id.widget_time,result(c));v.setViewVisibility(R.id.widget_time,android.view.View.GONE);v.setContentDescription(R.id.widget_action,tr(c,"Liberar RAM","Free RAM")+(result(c).isEmpty()?"":": "+result(c)));
         manager.updateAppWidget(id,v);
     }
     @Override public void onUpdate(Context c,AppWidgetManager m,int[] ids){for(int id:ids)render(c,m,id);}
@@ -159,7 +158,7 @@ public final class OptimizerWidget extends AppWidgetProvider {
                     long after=available(app);
                     String message=tr(app,"RAM libre: ","Free RAM: ")+size(before)+" → "+size(after)+" · "+requests+" "+tr(app,"solicitudes","requests");
                     app.getSharedPreferences("widget",Context.MODE_PRIVATE).edit().putString("last_result",message).apply();
-                    refresh(app);new android.os.Handler(android.os.Looper.getMainLooper()).post(()->Toast.makeText(app,message,Toast.LENGTH_LONG).show());
+                    refresh(app);
                 }catch(Exception e){app.getSharedPreferences("widget",Context.MODE_PRIVATE).edit().putString("last_result",tr(app,"No se pudo completar","Could not complete")).apply();refresh(app);}finally{pending.finish();}
             }).start();return;
         }
