@@ -3,12 +3,32 @@
 All notable changes are documented here in reverse chronological order.
 Todos los cambios relevantes se documentan aquí, de la versión más reciente a la más antigua.
 
+## v1.5-beta.10 — 2026-12-12
+
+### English
+
+**Changed**
+- Universal device-specific facts generated from the installed device's detected hardware and software, without hardcoded model-specific facts.
+- Prioritize randomly selected detected-device facts in each relevant section; contextual general facts are a fallback if a different personalized fact is unavailable.
+- Camera facts are generated from the reported JPEG resolution, aperture and video output size.
+- All brands and models use the same detection logic. Unknown specifications are not guessed. No additional permissions or internet access.
+
+### Español
+
+**Cambios**
+- Curiosidades universales generadas automáticamente a partir del hardware y software detectados en el dispositivo donde se instala la aplicación, sin datos curiosos predefinidos por modelo.
+- Se prioriza un dato aleatorio del equipo en cada apartado correspondiente; se usan datos generales del tema si no hay otra curiosidad personalizada disponible.
+- Curiosidades de cámara generadas a partir de la resolución JPEG, apertura y tamaño de salida de video reportados.
+- Todas las marcas y modelos utilizan la misma lógica de detección. Sin inventar especificaciones desconocidas, permisos adicionales ni acceso a internet.
+
+Physical testing pending / Pruebas físicas pendientes.
+
 ## v1.5-beta.9 — 2026-12-12
 
 ### English
 
 **Added**
-- Local device-specific facts based on detected model and hardware, with verified Galaxy J2 Core and Galaxy A11 model facts.
+- Initial device-specific facts generated from detected hardware on all supported models, plus manually written examples for two models. Superseded by universal generation in Beta 10.
 - Personalized facts are prioritized in relevant sections and mixed with general facts, without consecutive repeats.
 - Unknown or unavailable specifications are not guessed. No personal identifiers, network requests or new permissions.
 
@@ -18,7 +38,7 @@ Todos los cambios relevantes se documentan aquí, de la versión más reciente a
 ### Español
 
 **Añadido**
-- Curiosidades personalizadas localmente según modelo y hardware detectado, con datos de Galaxy J2 Core y Galaxy A11 verificados.
+- Primera implementación de curiosidades generadas por hardware detectado en todos los modelos compatibles, con ejemplos adicionales escritos para dos modelos. Sustituida por la generación universal de Beta 10.
 - Se priorizan los datos del equipo y se combinan con curiosidades generales del apartado, sin repetir consecutivamente.
 - No se inventan especificaciones desconocidas. Sin identificadores personales, consultas a internet ni nuevos permisos.
 
