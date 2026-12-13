@@ -389,15 +389,42 @@ public final class MainActivity extends Activity {
             default:return tr("No disponible","Unavailable");
         }
     }
+
     private void batteryWear(LinearLayout panel){
-        long full=sysLong("/sys/class/power_supply/battery/charge_full"),design=sysLong("/sys/class/power_supply/battery/charge_full_design");
-        if(full>0&&design>0&&full/(double)design>=0.1&&full/(double)design<=1.5){
-            detail(panel,tr("Salud de capacidad estimada","Estimated capacity health"),String.format(Locale.getDefault(),"%.1f %%",100.0*full/design));
-            text(panel,tr("Relación entre capacidad de carga completa y de diseño reportadas por el controlador. No es una prueba de laboratorio.","Ratio of full-charge to design capacity reported by the driver. Not a lab test."),12,MUTED,false);
+        BatteryEstimate est=new BatteryEstimate(this);BatteryEstimate.Sample sample=est.sample();
+        double design=est.design(),direct=est.direct();List<Double> history=est.history();
+        double full=direct>0?direct:!history.isEmpty()?BatteryEstimate.median(history):BatteryEstimate.instant(sample,design);
+        String method=direct>0?tr("Capacidad del controlador","Driver-reported capacity"):!history.isEmpty()?tr("Mediana de sesiones de carga","Median of charging sessions"):tr("Lectura de carga actual","Current charge reading");
+        String confidence=direct>0?tr("Lectura directa del controlador","Direct driver reading"):history.size()>=3?tr("Varias sesiones (no calibrado)","Multiple sessions (not calibrated)"):tr("Baja · estimación preliminar","Low · preliminary estimate");
+        space(panel,12);text(panel,tr("Salud de batería","Battery health"),21,ACCENT,true);
+        if(full>0&&design>0&&BatteryEstimate.plausible(full,design)){
+            text(panel,String.format(Locale.getDefault(),"%.0f%%",full/design*100),36,ACCENT,true);
+            text(panel,tr("Capacidad máxima respecto a la original","Maximum capacity relative to original"),13,MUTED,false);
+            detail(panel,tr("Método","Method"),method);detail(panel,tr("Confianza","Confidence"),confidence);
+            if(full>design)text(panel,tr("Puede superar 100% por tolerancias o imprecisión de las lecturas.","May exceed 100% due to tolerances or reading uncertainty."),12,MUTED,false);
         }else{
-            detail(panel,tr("Salud de capacidad (%)","Capacity health (%)"),null);
-            text(panel,tr("Android no expone las dos capacidades necesarias en este equipo. El estado Bueno no significa 100% de salud.","Android does not expose both required capacities on this device. Good condition does not mean 100% health."),12,MUTED,false);
+            text(panel,tr("Aún no disponible","Not available yet"),22,INK,true);
+            text(panel,tr("Se necesita la capacidad original y una lectura válida de carga o del controlador.","Original capacity and a valid charge or driver reading are required."),13,MUTED,false);
         }
+        String source=est.designSource();
+        detail(panel,tr("Capacidad original","Original capacity"),design>0?String.format(Locale.getDefault(),"%.0f mAh",design)+" · "+("manual".equals(source)?tr("manual","manual"):"driver".equals(source)?tr("controlador","driver"):tr("típica del modelo","typical model")):null);
+        detail(panel,tr("Capacidad máxima estimada","Estimated maximum capacity"),full>0?String.format(Locale.getDefault(),"%.0f mAh",full):null);
+        detail(panel,tr("Carga restante medida","Measured remaining charge"),sample.valid()?String.format(Locale.getDefault(),"%.0f mAh",sample.mah):null);
+        detail(panel,tr("Sesiones válidas guardadas","Saved valid sessions"),String.valueOf(history.size()));
+        button(panel,tr("Editar capacidad original","Edit original capacity"),()->{
+            EditText input=new EditText(this);input.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);input.setHint("mAh");if(design>0)input.setText(String.valueOf(Math.round(design)));
+            AlertDialog dialog=new AlertDialog.Builder(this).setTitle(tr("Capacidad original (mAh)","Original capacity (mAh)")).setMessage(tr("Usa la capacidad indicada por el fabricante de tu batería.","Use the capacity stated by your battery manufacturer.")).setView(input).setNegativeButton(tr("Cancelar","Cancel"),null).setNeutralButton(tr("Automática","Automatic"),(d,w)->{est.setDesign(0);specDetail("battery");}).setPositiveButton(tr("Guardar","Save"),null).create();
+            dialog.setOnShowListener(d->dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{try{int value=Integer.parseInt(input.getText().toString());if(value<300||value>30000)throw new NumberFormatException();est.setDesign(value);dialog.dismiss();specDetail("battery");}catch(Exception e){input.setError(tr("Introduce entre 300 y 30000 mAh","Enter 300–30000 mAh"));}}));dialog.show();
+        });
+        space(panel,12);text(panel,tr("Medición por sesiones","Session measurement"),18,INK,true);
+        text(panel,tr("Conecta el cargador y empieza por debajo de 80%. Vuelve al subir al menos 20 puntos, sin desconectar el cargador, para terminar. No hace falta descargar hasta 0%. Las mediciones se guardan en el teléfono. No se monitoriza en segundo plano.","Connect the charger and start at or below 80%. Return after at least 20 percentage points of uninterrupted charging to finish. No need to discharge to 0%. Measurements stay on the phone. No background monitoring."),13,MUTED,false);
+        if(est.hasStart()){
+            BatteryEstimate.Sample start=est.start();text(panel,String.format(Locale.getDefault(),tr("Inicio: %.0f%% · Actual: %.0f%%","Start: %.0f%% · Current: %.0f%%"),start.percent,sample.percent),15,ACCENT,true);
+            primary(panel,tr("Finalizar medición","Finish measurement"),()->new AlertDialog.Builder(this).setTitle(tr("¿Carga sin interrupciones?","Uninterrupted charging?")).setMessage(tr("Confirma que no desconectaste el cargador desde el inicio.","Confirm the charger stayed connected since the start.")).setNegativeButton(tr("Cancelar","Cancel"),null).setPositiveButton(tr("Confirmar","Confirm"),(d,w)->{double result=est.finish(est.sample());if(result>0){toast(tr("Medición guardada.","Measurement saved."));specDetail("battery");}else toast(tr("Medición no válida: revisa la carga, el tiempo y los datos disponibles.","Invalid reading: check charge increase, elapsed time and available data."));}).show());
+            button(panel,tr("Cancelar medición","Cancel measurement"),()->{est.cancel();specDetail("battery");});
+        }else primary(panel,tr("Iniciar medición","Start measurement"),()->{if(est.begin(est.sample()))specDetail("battery");else toast(tr("Conecta el cargador con carga de 80% o menos y contador de carga disponible.","Connect the charger at 80% or below with a supported charge counter."));});
+        if(!history.isEmpty())button(panel,tr("Borrar historial de mediciones","Clear measurement history"),()->new AlertDialog.Builder(this).setTitle(tr("¿Borrar mediciones?","Clear measurements?")).setMessage(tr("Se eliminarán las sesiones guardadas, no los datos del teléfono.","Only saved sessions will be removed, not phone data.")).setNegativeButton(tr("Cancelar","Cancel"),null).setPositiveButton(tr("Borrar","Clear"),(d,w)->{est.reset();specDetail("battery");}).show());
+        text(panel,tr("La cifra es orientativa y depende del sensor; no equivale a una medición calibrada de fábrica.","The result is approximate and depends on the sensor; it is not a calibrated factory measurement."),12,MUTED,false);
     }
 
     private void specDetail(String key){
@@ -481,7 +508,7 @@ public final class MainActivity extends Activity {
         
         actionTile(p,"maintenance",tr("Perfiles de optimización","Optimization profiles"),profileName(),()->profiles());
         actionTile(p,"system",tr("Guía de optimización","Optimization guide"),tr("Recomendaciones y ajustes","Recommendations and settings"),()->guide());
-        text(body,"J2 Core Optimizer v1.5 Beta 4",13,MUTED,true);
+        text(body,"J2 Core Optimizer v1.5 Beta 5",13,MUTED,true);
         text(body,tr("Desarrollada con ChatGPT (GPT-6.2).","Developed with ChatGPT (GPT-6.2)."),12,MUTED,false);
     }
     private void maintenance(){
