@@ -3,6 +3,24 @@
 All notable changes are documented here in reverse chronological order.
 Todos los cambios relevantes se documentan aquí, de la versión más reciente a la más antigua.
 
+## v1.5-beta.13 — 2026-12-13
+
+### English
+
+- Ultra Performance: lightweight on-demand profile for low-RAM devices, with explicit app selection, memory/storage readings, optional sync pause and own-cache cleanup.
+- Optional ADB-granted WRITE_SECURE_SETTINGS access for three animation scales at 0.5×, with original values saved before writes and verified restoration in Balanced.
+- No automatic app selection in Ultra Performance; excludes known sensitive apps, system apps, launcher and keyboard. Cleanup requests remain subject to Android limitations.
+- Reports observed RAM variation, not a guaranteed speed increase. No root, Shizuku, additional libraries or new persistent services. Advanced force-stop, debloater, ART, background restrictions and resolution changes remain pending.
+
+### Español
+
+- Ultra Performance: perfil ligero bajo demanda para dispositivos con poca RAM, selección explícita de aplicaciones, lecturas de memoria y almacenamiento, pausa opcional de sincronización y limpieza de caché propia.
+- Autorización opcional WRITE_SECURE_SETTINGS mediante ADB para las tres escalas de animación a 0,5×, con respaldo previo y restauración verificada mediante Equilibrio.
+- Sin selección automática en Ultra Performance; excluye aplicaciones sensibles conocidas, apps del sistema, inicio y teclado. Las solicitudes de cierre dependen de Android.
+- Reporta la variación observada de RAM, no una mejora garantizada. Sin root, Shizuku, bibliotecas adicionales ni servicios permanentes nuevos. Cierre forzado avanzado, debloater, ART, restricciones de segundo plano y resolución quedan pendientes.
+
+Physical testing pending / Pruebas físicas pendientes.
+
 ## v1.5-beta.12 — 2026-12-13
 
 ### English
