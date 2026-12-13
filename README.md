@@ -36,7 +36,17 @@ On Android 14+, RAM management opens system options rather than closing other ap
 
 En Android 14 o superior, la gestión de RAM abre opciones del sistema en lugar de cerrar otras apps automáticamente. En versiones anteriores Android puede ignorar solicitudes de cierre de procesos. Las lecturas de hardware, los widgets y el acceso a archivos dependen del sistema y fabricante.
 
-## v1.5 Beta 4
+## v1.5 Beta 5
+
+- Battery Health: estimated maximum capacity relative to original capacity, in percent and mAh. Uses readable driver full-charge/design capacity first, then the median of up to 12 manually recorded charging sessions, then a preliminary estimate from Android's remaining charge counter at 50% charge or higher.
+- Original capacity is taken from the driver when available, a small model lookup (Galaxy J2 Core/J2 Prime 2600 mAh, A11 4000 mAh, A02 5000 mAh), or a user-entered override. Typical model capacity is not a guaranteed individual battery rating.
+- The session tool stores a start reading and a user-confirmed end reading after at least 20 percentage points of uninterrupted charging and 10 minutes. No background service, root or new permissions. The app cannot independently verify continuity while closed.
+- Method, confidence, source and valid session count are displayed. Unsupported or implausible readings are not converted into a fictitious percentage. These are uncalibrated estimates, not a manufacturer-certified battery health measurement.
+- Local history can be cleared after battery replacement.
+
+References: [Android BatteryManager](https://developer.android.com/reference/android/os/BatteryManager), [Samsung Galaxy J2 Core](https://news.samsung.com/global/samsung-unveils-the-galaxy-j2-core-an-introductory-smartphone-packed-with-performance), [Samsung Galaxy A11](https://news.samsung.com/cl/la-nueva-serie-galaxy-a-ya-esta-disponible-en-el-pais), [Samsung Galaxy A02](https://news.samsung.com/ru/galaxy-a02-smartfon-dlya-aktivnykh-polzovateley).
+
+## v1.5 Beta 4 (retained features)
 
 - Minimal adaptive launcher icon, with a rounded fallback. Widget keeps transparent layout and updates silently without popup messages or inline cleanup text.
 - Back navigation returns to the preceding screen, including nested cleaning and hardware screens. Returning to a file scan refreshes its results.
