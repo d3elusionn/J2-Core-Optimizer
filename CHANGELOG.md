@@ -3,6 +3,24 @@
 All notable changes are documented here in reverse chronological order.
 Todos los cambios relevantes se documentan aquí, de la versión más reciente a la más antigua.
 
+## v1.5-beta.7 — 2026-12-12
+
+### English
+
+**Added**
+- Contextual Useful tips cards with bulleted lists in six maintenance and settings sections.
+- One random Did you know? fact on opening or refreshing Home or any device details category. No immediate repeat during the activity lifetime.
+- 19 tips and 29 facts translated into Spanish and English.
+
+### Español
+
+**Añadido**
+- Tarjetas de Consejos útiles con listas en seis apartados de mantenimiento y configuración.
+- Un dato curioso aleatorio al abrir o actualizar Inicio o cualquier categoría de detalles del equipo, sin repetición inmediata mientras siga viva la actividad.
+- 19 consejos y 29 datos curiosos en español e inglés.
+
+No new permissions, internet requests or background services / Sin nuevos permisos, solicitudes de internet ni servicios en segundo plano. Physical tests pending / Pruebas físicas pendientes.
+
 ## v1.5-beta.6 — 2026-12-12
 
 ### English
