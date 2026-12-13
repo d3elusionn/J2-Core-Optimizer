@@ -23,6 +23,19 @@ public final class OptimizerWidget extends AppWidgetProvider {
     private static final String CLEAN="cl.j2optimizer.widget.CLEAN";
     static final String ENTRY="optimizer_entry";
     private static final boolean UNIVERSAL=false;
+
+    static final String[] COLORS={"default","blue","green","red","purple","pink","orange","yellow","gray"};
+    private static final int[] DARK={0,0xff8ab4ff,0xff78ddc1,0xffff777f,0xffbd9aff,0xfff49bc8,0xffffad76,0xfff3d56b,0xffc4ccd6};
+    private static final int[] LIGHT={0,0xff174f9c,0xff126b50,0xffb02738,0xff633bb0,0xffa42f70,0xffa34c15,0xff796000,0xff465466};
+    static String colorKey(Context c){return c.getSharedPreferences("MainActivity",Context.MODE_PRIVATE).getString("accent","default");}
+    static int accent(Context c,boolean light){
+        return previewAccent(colorKey(c),light);
+    }
+    static int previewAccent(String key,boolean light){
+        for(int i=1;i<COLORS.length;i++)if(COLORS[i].equals(key))return light?LIGHT[i]:DARK[i];
+        return UNIVERSAL?(light?0xff174f9c:0xff8ab4ff):(light?0xff126b50:0xff78ddc1);
+    }
+
     static Set<String> selected(Context c){
         return new HashSet<>(c.getSharedPreferences("widget",Context.MODE_PRIVATE).getStringSet("packages",Collections.emptySet()));
     }
@@ -60,6 +73,12 @@ public final class OptimizerWidget extends AppWidgetProvider {
         long used=Math.max(0,m.totalMem-m.availMem);int p=pct(used,m.totalMem);
         v.setTextViewText(R.id.widget_ram,tr(c,"RAM usada","RAM used")+": "+size(used)+" · "+p+"%");
         v.setProgressBar(R.id.widget_progress,100,p,false);
+        int accent=accent(c,false);
+        v.setTextColor(R.id.widget_settings,accent);
+        v.setTextColor(R.id.widget_refresh,accent);
+        v.setInt(R.id.widget_action,"setBackgroundColor",accent);
+        v.setTextColor(R.id.widget_action,0xff102027);
+        if(UNIVERSAL){v.setTextColor(R.id.widget_battery,accent);v.setTextColor(R.id.widget_storage,accent);}
         v.setTextViewText(R.id.widget_refresh,"↻");
         v.setContentDescription(R.id.widget_refresh,tr(c,"Actualizar","Refresh"));
         v.setTextViewText(R.id.widget_settings,tr(c,"Configurar","Configure"));
