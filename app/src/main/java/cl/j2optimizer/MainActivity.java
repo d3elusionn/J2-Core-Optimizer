@@ -712,7 +712,10 @@ public final class MainActivity extends Activity {
         LinearLayout cpu=card();text(cpu,"CPU / GPU",21,ACCENT,true);
         String soc=null;
         if(Build.VERSION.SDK_INT>=31&&!Build.UNKNOWN.equalsIgnoreCase(Build.SOC_MODEL))soc=Build.SOC_MODEL;
-        detail(cpu,tr("Procesador","Processor"),socName());detail(cpu,tr("Código del chip","Chip identifier"),rawSoc());
+        detail(cpu,tr("Procesador","Processor"),socName());
+        detail(cpu,tr("Identificación","Identification"),detectedSoc()!=null?tr("Identificador de Android","Android identifier"):modelSocFallback()!=null?tr("Referencia del modelo (no confirmación directa del chip)","Model reference (not direct chip confirmation)"):tr("Sin identificación comercial fiable","No reliable commercial identification"));
+        detail(cpu,tr("Código del chip","Chip identifier"),rawSoc());
+        detail(cpu,tr("Placa","Board"),Build.BOARD);
         if(Build.VERSION.SDK_INT>=31)detail(cpu,tr("Fabricante del chip","Chip manufacturer"),Build.SOC_MANUFACTURER);
         if(rawSoc()!=null&&!rawSoc().equalsIgnoreCase(Build.HARDWARE))detail(cpu,tr("Identificador de hardware","Hardware identifier"),Build.HARDWARE);
         detail(cpu,tr("Núcleos disponibles para la app","Cores available to app"),String.valueOf(Runtime.getRuntime().availableProcessors()));
@@ -780,7 +783,7 @@ public final class MainActivity extends Activity {
         
         actionTile(p,"maintenance",tr("Perfiles de optimización","Optimization profiles"),profileName(),()->profiles());
         actionTile(p,"system",tr("Guía de optimización","Optimization guide"),tr("Recomendaciones y ajustes","Recommendations and settings"),()->guide());
-        text(body,"J2 Core Optimizer v1.5 Beta 11",13,MUTED,true);
+        text(body,"J2 Core Optimizer v1.5 Beta 12",13,MUTED,true);
         text(body,tr("Desarrollada con ChatGPT (GPT-6.2).","Developed with ChatGPT (GPT-6.2)."),12,MUTED,false);showFact("preferences");
     }
     private void maintenance(){
@@ -809,6 +812,8 @@ public final class MainActivity extends Activity {
     private String chipAlias(String value){
         String c=normalizeChip(value);
         switch(c){
+            case "MSM8917":case "SNAPDRAGON425":return "Qualcomm Snapdragon 425";
+            case "MSM8937":return "Qualcomm Snapdragon 430 / 435 family";
             case "SDM450":case "SNAPDRAGON450":return "Qualcomm Snapdragon 450";
             case "SDM660":return "Qualcomm Snapdragon 660";
             case "SDM670":return "Qualcomm Snapdragon 670";
@@ -834,7 +839,7 @@ public final class MainActivity extends Activity {
             case "MT6833":return "MediaTek Dimensity 700 / 810 / 6020 family";
             case "MT6893":return "MediaTek Dimensity 1200 / 1300 family";
             case "MT6737T":return "MediaTek MT6737T";
-            case "EXYNOS7570":case "S5E7570":case "UNIVERSAL7570":return "Samsung Exynos 7570";
+            case "EXYNOS7570":case "EXYNOS7570QUAD":case "EXYNOS7QUAD7570":case "S5E7570":case "UNIVERSAL7570":case "SAMSUNGEXYNOS7570":case "SAMSUNGEXYNOS7QUAD7570":return "Samsung Exynos 7570";
             case "GS101":case "S5P9845":case "WHITECHAPEL":return "Google Tensor";
             case "GS201":case "S5P9855":case "CLOUDRIPPER":return "Google Tensor G2";
             case "GS301":case "S5P9865":case "ZUMA":return "Google Tensor G3";
@@ -847,15 +852,32 @@ public final class MainActivity extends Activity {
         String c=normalizeChip(value);
         return c.matches(".*(?:SNAPDRAGON|DIMENSITY|HELIO|EXYNOS|KIRIN|TENSOR)[A-Z0-9]*[0-9].*")||c.equals("GOOGLETENSOR")||c.equals("TENSOR");
     }
-    private String socName(){
+    private String chipFromCode(String value){
+        String code=normalizeChip(value);
+        if(code.startsWith("UNIVERSAL7570")||code.startsWith("S5E7570")||code.startsWith("EXYNOS7570")||code.startsWith("SAMSUNGEXYNOS7570"))return "Samsung Exynos 7570";
+        if(code.startsWith("MSM8917"))return "Qualcomm Snapdragon 425";
+        return chipAlias(value);
+    }
+    private String modelSocFallback(){
+        String model=normalizeChip(Build.MODEL),maker=normalizeChip(Build.MANUFACTURER);
+        if(maker.equals("SAMSUNG")&&model.matches("SMJ260(?:F|G|M|Y)(?:DS)?"))return "Samsung Exynos 7570";
+        return null;
+    }
+    private String detectedSoc(){
         String raw=rawSoc(),code=normalizeChip(raw),hardware=normalizeChip(Build.HARDWARE),model=normalizeChip(Build.MODEL),maker=normalizeChip(Build.MANUFACTURER);
-        // Resolve shared chip codes with independently verified device model, never frequency alone.
         if(maker.equals("MOTOROLA")&&(model.equals("MOTOG86POWER5G")||model.equals("MOTOG86POWER")||model.equals("MOTOG865G")||model.equals("MOTOG86"))&&(code.startsWith("MT6878")||hardware.startsWith("MT6878")))return "MediaTek Dimensity 7300";
         if(maker.equals("SAMSUNG")&&model.startsWith("SMA115")&&(code.equals("MSM8953")||code.equals("QCOM")||code.equals("SDM450")))return "Qualcomm Snapdragon 450";
-        if(maker.equals("SAMSUNG")&&model.startsWith("SMJ260")&&(code.equals("UNIVERSAL7570")||code.equals("EXYNOS7570")||code.equals("S5E7570")))return "Samsung Exynos 7570";
-        if(commercialChip(raw))return raw.trim();
-        String alias=chipAlias(raw);if(alias==null)alias=chipAlias(Build.HARDWARE);
-        if(alias!=null)return alias.replace(" family",tr(" (familia)"," family"));
+        // Prefer explicit SoC / board identifiers to model fallback.
+        for(String candidate:new String[]{raw,Build.HARDWARE,Build.BOARD,Build.DEVICE,Build.PRODUCT}){
+            String alias=chipFromCode(candidate);
+            if(alias!=null)return alias.replace(" family",tr(" (familia)"," family"));
+            if(commercialChip(candidate))return candidate.trim();
+        }
+        return null;
+    }
+    private String socName(){
+        String detected=detectedSoc();if(detected!=null)return detected;
+        String fallback=modelSocFallback();if(fallback!=null)return fallback;
         return tr("Nombre comercial no disponible","Commercial name unavailable");
     }
 
