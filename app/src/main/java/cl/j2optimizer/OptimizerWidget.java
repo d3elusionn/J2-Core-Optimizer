@@ -47,6 +47,34 @@ public final class OptimizerWidget extends AppWidgetProvider {
         return "en".equals(l)||("system".equals(l)&&!"es".equals(Locale.getDefault().getLanguage()));
     }
     private static String tr(Context c,String es,String en){return english(c)?en:es;}
+
+    static Set<String> quickTargets(Context c){
+        Set<String> saved=selected(c);
+        Set<String> out=new LinkedHashSet<>();PackageManager pm=c.getPackageManager();
+        String ime=android.provider.Settings.Secure.getString(c.getContentResolver(),android.provider.Settings.Secure.DEFAULT_INPUT_METHOD);
+        android.content.pm.ResolveInfo home=pm.resolveActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),PackageManager.MATCH_DEFAULT_ONLY);
+        String launcher=home==null||home.activityInfo==null?"":home.activityInfo.packageName;
+        for(ApplicationInfo a:pm.getInstalledApplications(0)){
+            String pkg=a.packageName,lower=pkg.toLowerCase(Locale.ROOT);
+            if(pkg.equals(c.getPackageName())||pkg.equals(launcher)||(ime!=null&&ime.startsWith(pkg+"/"))||(a.flags&(ApplicationInfo.FLAG_SYSTEM|ApplicationInfo.FLAG_UPDATED_SYSTEM_APP))!=0||pm.getLaunchIntentForPackage(pkg)==null)continue;
+            if(!saved.isEmpty()&&!saved.contains(pkg))continue;
+            if(saved.isEmpty()&&(lower.contains("whatsapp")||lower.contains("messaging")||lower.contains("telegram")||lower.contains("signal")||lower.contains("spotify")||lower.contains("music")||lower.contains("phone")||lower.contains("clock")||lower.contains("alarm")||lower.contains("keyboard")||lower.contains("launcher")||lower.contains("download")||lower.contains("navigation")||lower.contains("vpn")||lower.contains("discord")||lower.contains("mail")))continue;
+            out.add(pkg);
+        }
+        return out;
+    }
+    static int requestCleanup(Context c){
+        if(Build.VERSION.SDK_INT>=34)return 0;
+        ActivityManager am=(ActivityManager)c.getSystemService(Context.ACTIVITY_SERVICE);int count=0;
+        long start=android.os.SystemClock.elapsedRealtime();
+        for(String pkg:quickTargets(c)){
+            if(android.os.SystemClock.elapsedRealtime()-start>3000)break;
+            try{am.killBackgroundProcesses(pkg);count++;}catch(Exception ignored){}
+        }
+        return count;
+    }
+    private static String result(Context c){return c.getSharedPreferences("widget",Context.MODE_PRIVATE).getString("last_result","");}
+
     private static String size(long b){
         if(b>=1073741824L)return String.format(Locale.US,"%.1f GB",b/1073741824.0);
         return String.format(Locale.US,"%.0f MB",b/1048576.0);
@@ -74,10 +102,10 @@ public final class OptimizerWidget extends AppWidgetProvider {
         v.setTextViewText(R.id.widget_ram,tr(c,"RAM usada","RAM used")+": "+size(used)+" · "+p+"%");
         v.setProgressBar(R.id.widget_progress,100,p,false);
         int accent=accent(c,false);
-        if(Build.VERSION.SDK_INT>=31)v.setColorStateList(R.id.widget_progress,"setProgressTintList",android.content.res.ColorStateList.valueOf(accent));
+
         v.setTextColor(R.id.widget_settings,accent);
         v.setTextColor(R.id.widget_refresh,accent);
-        v.setInt(R.id.widget_action,"setBackgroundColor",accent);
+
         v.setTextColor(R.id.widget_action,0xff102027);
         if(UNIVERSAL){v.setTextColor(R.id.widget_battery,accent);v.setTextColor(R.id.widget_storage,accent);}
         v.setTextViewText(R.id.widget_refresh,"↻");
@@ -87,8 +115,12 @@ public final class OptimizerWidget extends AppWidgetProvider {
         v.setOnClickPendingIntent(R.id.widget_refresh,broadcast(c,REFRESH,1));
         v.setOnClickPendingIntent(R.id.widget_settings,activity(c,"widget",2));
         v.setOnClickPendingIntent(R.id.widget_ram,activity(c,"spec_ram",3));
-        boolean quick=Build.VERSION.SDK_INT<34&&!selected(c).isEmpty();
+        boolean quick=Build.VERSION.SDK_INT<34;
         v.setOnClickPendingIntent(R.id.widget_action,quick?broadcast(c,CLEAN,4):activity(c,"ram",5));
+        android.os.Bundle opts=manager.getAppWidgetOptions(id);
+        int height=opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT,160);
+        boolean expanded=height>=155;
+        v.setViewVisibility(R.id.widget_extra,UNIVERSAL?android.view.View.VISIBLE:android.view.View.GONE);
         if(UNIVERSAL){
             Intent b=c.registerReceiver(null,new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
             int level=b==null?-1:b.getIntExtra(BatteryManager.EXTRA_LEVEL,-1),scale=b==null?-1:b.getIntExtra(BatteryManager.EXTRA_SCALE,-1),temp=b==null?Integer.MIN_VALUE:b.getIntExtra(BatteryManager.EXTRA_TEMPERATURE,Integer.MIN_VALUE);
@@ -96,36 +128,38 @@ public final class OptimizerWidget extends AppWidgetProvider {
             v.setTextViewText(R.id.widget_temp,tr(c,"Temperatura","Temperature")+": "+(temp==Integer.MIN_VALUE?"—":String.format(Locale.US,"%.1f °C",temp/10.0)));
             StatFs disk=new StatFs(Environment.getDataDirectory().getPath());long dused=disk.getTotalBytes()-disk.getAvailableBytes();
             v.setTextViewText(R.id.widget_storage,tr(c,"Ocupado","Used storage")+": "+size(dused)+" · "+pct(dused,disk.getTotalBytes())+"%");
+            if(!expanded){
+                v.setTextViewText(R.id.widget_battery,(level>=0&&scale>0?pct(level,scale)+"%":"—")+" · "+(temp==Integer.MIN_VALUE?"—":String.format(Locale.US,"%.0f°C",temp/10.0))+" · "+pct(dused,disk.getTotalBytes())+"% "+tr(c,"alm.","disk"));
+                v.setViewVisibility(R.id.widget_temp,android.view.View.GONE);v.setViewVisibility(R.id.widget_storage,android.view.View.GONE);
+            }else{v.setViewVisibility(R.id.widget_temp,android.view.View.VISIBLE);v.setViewVisibility(R.id.widget_storage,android.view.View.VISIBLE);}
             v.setOnClickPendingIntent(R.id.widget_battery,activity(c,"spec_battery",6));
             v.setOnClickPendingIntent(R.id.widget_temp,activity(c,"spec_battery",6));
             v.setOnClickPendingIntent(R.id.widget_storage,activity(c,"spec_storage",7));
         }else{
             v.setViewVisibility(R.id.widget_extra,android.view.View.GONE);
         }
-        v.setTextViewText(R.id.widget_time,tr(c,"Medición ","Reading ")+android.text.format.DateFormat.getTimeFormat(c).format(new Date()));
+        v.setTextViewText(R.id.widget_time,result(c).isEmpty()?tr(c,"Medición ","Reading ")+android.text.format.DateFormat.getTimeFormat(c).format(new Date()):result(c));
         manager.updateAppWidget(id,v);
     }
     @Override public void onUpdate(Context c,AppWidgetManager m,int[] ids){for(int id:ids)render(c,m,id);}
     @Override public void onAppWidgetOptionsChanged(Context c,AppWidgetManager m,int id,android.os.Bundle options){render(c,m,id);}
     @Override public void onReceive(Context c,Intent i){
         String action=i.getAction();
-        if(REFRESH.equals(action)){refresh(c);return;}
+        if(REFRESH.equals(action)){c.getSharedPreferences("widget",Context.MODE_PRIVATE).edit().remove("last_result").apply();refresh(c);return;}
         if(CLEAN.equals(action)){
             if(Build.VERSION.SDK_INT>=34){refresh(c);return;}
-            Set<String> packages=selected(c);if(packages.isEmpty()){refresh(c);return;}
+
             final PendingResult pending=goAsync();
             Context app=c.getApplicationContext();
             new Thread(()->{
                 try{
-                    long before=available(app);int requests=0;PackageManager pm=app.getPackageManager();ActivityManager am=(ActivityManager)app.getSystemService(Context.ACTIVITY_SERVICE);
-                    for(String pkg:packages){
-                        try{ApplicationInfo a=pm.getApplicationInfo(pkg,0);if(pkg.equals(app.getPackageName())||(a.flags&(ApplicationInfo.FLAG_SYSTEM|ApplicationInfo.FLAG_UPDATED_SYSTEM_APP))!=0||pm.getLaunchIntentForPackage(pkg)==null)continue;am.killBackgroundProcesses(pkg);requests++;}catch(Exception ignored){}
-                    }
-                    Thread.sleep(1200);
-                    long after=available(app);int count=requests;
-                    String message=tr(app,"Solicitudes: ","Requests: ")+count+" · "+tr(app,"RAM disponible: ","Available RAM: ")+size(before)+" → "+size(after);
+                    long before=available(app);int requests=requestCleanup(app);
+                    Thread.sleep(1000);
+                    long after=available(app);
+                    String message=tr(app,"RAM libre: ","Free RAM: ")+size(before)+" → "+size(after)+" · "+requests+" "+tr(app,"solicitudes","requests");
+                    app.getSharedPreferences("widget",Context.MODE_PRIVATE).edit().putString("last_result",message).apply();
                     refresh(app);new android.os.Handler(android.os.Looper.getMainLooper()).post(()->Toast.makeText(app,message,Toast.LENGTH_LONG).show());
-                }catch(Exception ignored){}finally{pending.finish();}
+                }catch(Exception e){app.getSharedPreferences("widget",Context.MODE_PRIVATE).edit().putString("last_result",tr(app,"No se pudo completar","Could not complete")).apply();refresh(app);}finally{pending.finish();}
             }).start();return;
         }
         super.onReceive(c,i);
