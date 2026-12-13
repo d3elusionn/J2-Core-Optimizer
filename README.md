@@ -36,7 +36,14 @@ On Android 14+, RAM management opens system options rather than closing other ap
 
 En Android 14 o superior, la gestión de RAM abre opciones del sistema en lugar de cerrar otras apps automáticamente. En versiones anteriores Android puede ignorar solicitudes de cierre de procesos. Las lecturas de hardware, los widgets y el acceso a archivos dependen del sistema y fabricante.
 
-## v1.5 Beta 1
+## v1.5 Beta 2
+
+- Visual refresh: fixed bottom navigation with native drawn icons, circular RAM indicator, primary and secondary actions, rounded cards with clearer typography, grouped settings and refined hardware details.
+- Widget typography and spacing refined; existing widget behavior and dimensions retained.
+- Existing language, accent color, cleanup and hardware features preserved.
+- No additional runtime dependencies or permissions. Physical-device testing pending.
+
+## v1.5 Beta 1 (retained features)
 
 - Redesigned Home / Clean / Device / Settings navigation with prominent direct RAM action.
 - Smaller, vertically centered resizable home widget; simplified RAM-only layout for older launchers. Exact dimensions depend on the launcher. 
@@ -88,6 +95,6 @@ The app supports Spanish and English. Access to usage statistics is voluntary an
 
 ## Download / Descargar
 
-Download the APK from [Releases](https://github.com/d3elusionn/J2-Core-Optimizer/releases). Beta builds are debug-signed; a different signing key may require uninstalling the earlier beta before installing a new one. Device testing of v1.5 is pending.
+Download the APK from [Releases](https://github.com/d3elusionn/J2-Core-Optimizer/releases). Beta builds are debug-signed; a different signing key may require uninstalling the earlier beta before installing a new one. Device testing of v1.5 Beta 2 is pending.
 
 [GitHub Actions](https://github.com/d3elusionn/J2-Core-Optimizer/actions) builds the APK and runs Android Lint.
