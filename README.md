@@ -36,7 +36,14 @@ On Android 14+, RAM management opens system options rather than closing other ap
 
 En Android 14 o superior, la gestión de RAM abre opciones del sistema en lugar de cerrar otras apps automáticamente. En versiones anteriores Android puede ignorar solicitudes de cierre de procesos. Las lecturas de hardware, los widgets y el acceso a archivos dependen del sistema y fabricante.
 
-## v1.5 Beta 6
+## v1.5 Beta 7
+
+- Contextual Useful tips: bulleted advice in Clean, Free RAM, Free storage, Battery, Profiles and Widget settings.
+- Did you know?: one random fact per visit or refresh on Home and device detail pages (CPU/GPU, RAM, storage, display, system and battery). The immediately preceding fact is excluded during the activity lifetime.
+- 19 tips and 29 facts in Spanish and English, shown below existing tools and readings. No network requests, new permissions or background services.
+- Further reading: [Android memory management](https://developer.android.com/topic/performance/memory-overview), [display density](https://developer.android.com/training/multiscreen/screendensities), [Samsung heat prevention](https://www.samsung.com/us/support/troubleshoot/TSG10013287/).
+
+## v1.5 Beta 6 (retained features)
 
 - In-app bilingual Battery Health walkthrough with six steps, charge-counter availability, charger status, refresh button, elapsed time and charge progress.
 - Session status explains missing requirements, expired sessions or inconsistent readings. No background monitoring; unplugging while the app is closed cannot be detected automatically.
