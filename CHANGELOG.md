@@ -1,0 +1,110 @@
+# Changelog / Historial de cambios
+
+All notable changes are documented here in reverse chronological order.
+Todos los cambios relevantes se documentan aquí, de la versión más reciente a la más antigua.
+
+## v1.3-beta.1 — 2026-12-12
+
+### English
+
+**Added**
+- Home-screen widget showing used RAM, usage percentage, a refresh button and a RAM action.
+- Optional saved selection of non-system apps for one-tap background-process cleanup on Android 8.1–13.
+- Interactive My device dashboard: six summary cards open separate CPU/GPU, RAM, storage, battery, display and system details.
+- Direct maintenance shortcuts from RAM, storage and battery details.
+
+**Changed**
+- Widget text follows the app's language preference.
+- Widget readings refresh manually, on app entry and approximately every 30 minutes when Android schedules an update; no permanent service.
+- On Android 14+, the RAM action opens management rather than closing other apps.
+
+### Español
+
+**Añadido**
+- Widget de inicio con RAM utilizada, porcentaje, botón de actualización y acción de RAM.
+- Selección guardada opcional de aplicaciones no pertenecientes al sistema para solicitar el cierre de procesos en segundo plano con un toque, en Android 8.1–13.
+- Panel Mi dispositivo con seis tarjetas interactivas que abren detalles de CPU/GPU, RAM, almacenamiento, batería, pantalla y sistema.
+- Accesos a mantenimiento desde los detalles de RAM, almacenamiento y batería.
+
+**Cambios**
+- El texto del widget sigue el idioma de la aplicación.
+- Actualización manual, al abrir la app y aproximadamente cada 30 minutos según la programación de Android; sin servicio permanente.
+- En Android 14 o superior, la acción de RAM abre la gestión en vez de cerrar otras aplicaciones.
+
+## v1.2-beta.1 — 2026-12-12
+
+### English
+
+**Added**
+- Spanish and English interface, with system-language mode and a locally saved manual preference.
+- My device hardware and system dashboard: CPU/SoC, GPU renderer, OpenGL ES, available CPU cores and readable maximum frequencies, supported architectures, RAM, storage, battery, display, Android version and security patch.
+- Battery current, voltage and reported charge cycles where supported.
+
+**Changed**
+- Unavailable or restricted hardware readings are labeled instead of estimated or invented. Values are snapshots.
+
+### Español
+
+**Añadido**
+- Interfaz en español e inglés, con opción de seguir el idioma del sistema y guardar una preferencia manual.
+- Panel Mi dispositivo: CPU/SoC, renderizador GPU, OpenGL ES, núcleos disponibles, frecuencias máximas legibles, arquitecturas, RAM, almacenamiento, batería, pantalla, versión de Android y parche de seguridad.
+- Corriente, voltaje y ciclos de batería cuando el equipo los informa.
+
+**Cambios**
+- Se indican los datos de hardware no disponibles o restringidos. Las lecturas son instantáneas.
+
+## v1.1-beta.1 — 2026-12-12
+
+### English
+
+**Added**
+- Select non-system apps to request background-process cleanup on Android 8.1–13, with available RAM readings before and after.
+- Scan selected folders for APK installers, possible temporary files and large files; preview and confirm bulk deletion.
+- Optional local usage access to measure other apps' cache, with links to manual cache clearing in system settings.
+- Clear the optimizer's own cache and report deleted file sizes.
+
+**Changed**
+- Added active maintenance tools alongside diagnostics. Android can ignore cleanup requests or restart apps; RAM changes do not prove better performance.
+- Android 14+ uses manual RAM management.
+
+### Español
+
+**Añadido**
+- Selección de apps no pertenecientes al sistema para solicitar el cierre de procesos secundarios en Android 8.1–13, con mediciones de RAM disponible antes y después.
+- Búsqueda en carpetas seleccionadas de APK, posibles temporales y archivos pesados, con revisión y eliminación múltiple confirmada.
+- Acceso de uso opcional para medir caché de otras apps y abrir los ajustes para limpiarla manualmente.
+- Limpieza de caché propia y reporte del tamaño de los archivos eliminados.
+
+**Cambios**
+- Herramientas de mantenimiento activo junto con el diagnóstico. Android puede ignorar solicitudes o reiniciar apps; la variación de RAM no demuestra una mejora de rendimiento.
+- Android 14+ ofrece gestión manual de RAM.
+
+## v1.0-beta.1 — 2026-12-12
+
+### English
+
+**Added**
+- Initial public test APK for Android 8.1 or newer.
+- RAM, storage, battery level and battery temperature diagnostics.
+- Installed app list with APK sizes and links to system settings.
+- Large-file scanning and confirmed individual deletion in selected folders.
+- Guided storage, battery and animation settings.
+- No root, ads, mandatory Internet or persistent background services.
+
+### Español
+
+**Añadido**
+- Primer APK público de prueba para Android 8.1 o superior.
+- Diagnóstico de RAM, almacenamiento, carga y temperatura de batería.
+- Lista de aplicaciones con tamaño del APK y enlaces a los ajustes del sistema.
+- Búsqueda de archivos grandes y eliminación individual confirmada en carpetas seleccionadas.
+- Ajustes guiados de almacenamiento, batería y animaciones.
+- Sin root, publicidad, internet obligatorio ni servicios permanentes.
+
+## Notes / Notas
+
+These are debug-signed test builds. Device compatibility and performance require physical testing. A different signing key may require uninstalling the previous beta. The optimizer cannot directly erase other apps' cache or change CPU settings without privileged access.
+
+Son versiones de prueba con firma de desarrollo. La compatibilidad y el rendimiento requieren pruebas físicas. Si cambia la firma, puede ser necesario desinstalar la beta anterior. El optimizador no puede borrar directamente la caché de otras apps ni cambiar ajustes de CPU sin acceso privilegiado.
+
+Developed with ChatGPT (GPT-6.2 by OpenAI).
