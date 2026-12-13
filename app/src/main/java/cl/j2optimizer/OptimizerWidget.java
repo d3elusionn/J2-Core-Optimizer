@@ -74,6 +74,7 @@ public final class OptimizerWidget extends AppWidgetProvider {
         v.setTextViewText(R.id.widget_ram,tr(c,"RAM usada","RAM used")+": "+size(used)+" · "+p+"%");
         v.setProgressBar(R.id.widget_progress,100,p,false);
         int accent=accent(c,false);
+        if(Build.VERSION.SDK_INT>=31)v.setColorStateList(R.id.widget_progress,"setProgressTintList",android.content.res.ColorStateList.valueOf(accent));
         v.setTextColor(R.id.widget_settings,accent);
         v.setTextColor(R.id.widget_refresh,accent);
         v.setInt(R.id.widget_action,"setBackgroundColor",accent);
