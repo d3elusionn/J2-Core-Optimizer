@@ -57,7 +57,7 @@ public final class MainActivity extends Activity {
         primary(p,tr("Aplicar autonomía","Apply battery life"),()->beginProfile("autonomia",display.isChecked(),sync.isChecked()));
         actionTile(p,"battery",tr("Ahorro de batería","Battery saver"),tr("Ajustes del sistema","System settings"),()->open(Settings.ACTION_BATTERY_SAVER_SETTINGS,Settings.ACTION_SETTINGS));
         text(body,tr("Último perfil seleccionado: ","Last selected profile: ")+profileName(),14,ACCENT,true);
-        showTips("profiles");
+        showTips("profiles");showFact("profiles");
     }
     private void beginProfile(String id,boolean display,boolean sync){
         boolean need=display&&(!"equilibrio".equals(id)||getPreferences(MODE_PRIVATE).contains("original_brightness"));
@@ -195,12 +195,20 @@ public final class MainActivity extends Activity {
     private String[] funFacts(String key){
         switch(key){
             case "home":return new String[]{tr("Android puede reutilizar RAM en caché cuando otra aplicación necesita memoria.","Android can reclaim cached RAM when another app needs memory."),tr("El almacenamiento interno conserva archivos incluso cuando apagas el teléfono.","Internal storage retains files even after the phone is turned off."),tr("Los mAh miden carga eléctrica, no el porcentaje de batería restante.","mAh measures electrical charge, not remaining battery percentage."),tr("El nombre comercial de un teléfono puede variar del código que Android reporta.","A phone's marketing name can differ from the code Android reports.")};
-            case "cpu":return new String[]{tr("SoC significa System on a Chip: integra varios componentes, como CPU y GPU, en un chip.","SoC means System on a Chip: it integrates several components, such as the CPU and GPU, into one chip."),tr("La frecuencia de un procesador suele variar según la carga de trabajo y los límites térmicos.","Processor frequency often varies with workload and thermal limits."),tr("Un GHz equivale a mil millones de ciclos por segundo.","One GHz equals one billion cycles per second."),tr("Un procesador de 64 bits puede ejecutar un sistema Android de 32 bits si el fabricante lo configura así.","A 64-bit processor can run a 32-bit Android system if the manufacturer configures it that way."),tr("La GPU también ayuda a dibujar la interfaz, no solo los videojuegos.","The GPU also helps render the interface, not just games.")};
-            case "ram":return new String[]{tr("La RAM es volátil: pierde su contenido cuando deja de recibir energía.","RAM is volatile: it loses its contents without power."),tr("Android mantiene procesos en caché para que algunas apps se abran más rápido.","Android caches processes so some apps can reopen faster."),tr("zRAM utiliza memoria comprimida para ayudar a gestionar la presión de memoria.","zRAM uses compressed memory to help manage memory pressure."),tr("La RAM utilizable puede ser menor que la anunciada debido a reservas del sistema y del hardware.","Usable RAM can be less than the advertised amount due to system and hardware reservations.")};
-            case "storage":return new String[]{tr("Un GB decimal equivale a 1.000 millones de bytes; un GiB equivale a 1.073.741.824 bytes.","A decimal GB equals one billion bytes; a GiB equals 1,073,741,824 bytes."),tr("La capacidad de almacenamiento anunciada incluye espacio que puede estar reservado al sistema.","Advertised storage capacity includes space that may be reserved for the system."),tr("El tamaño de un APK no incluye necesariamente los datos y archivos que crea la aplicación al usarla.","An APK's size does not necessarily include the data and files an app creates during use."),tr("Desinstalar una aplicación suele recuperar más espacio que eliminar solo su caché.","Uninstalling an app usually recovers more space than clearing only its cache.")};
-            case "display":return new String[]{tr("60 Hz significa que la pantalla puede actualizar su imagen 60 veces por segundo.","60 Hz means the display can refresh its image 60 times per second."),tr("La resolución y la frecuencia de actualización son características diferentes.","Resolution and refresh rate are different characteristics."),tr("Android utiliza unidades independientes de densidad (dp) para mantener tamaños de interfaz comparables entre pantallas.","Android uses density-independent units (dp) to keep interface sizes comparable across displays."),tr("Una pantalla de mayor resolución no garantiza automáticamente una mejor reproducción de colores.","A higher-resolution display does not automatically guarantee better color reproduction.")};
-            case "system":return new String[]{tr("Android utiliza el kernel Linux como base de su sistema operativo.","Android uses the Linux kernel as the foundation of its operating system."),tr("El nivel de API identifica la versión de las interfaces de programación de Android.","The API level identifies the version of Android's programming interfaces."),tr("El parche de seguridad y la versión de Android son datos distintos.","The security patch and Android version are separate pieces of information."),tr("Android aísla aplicaciones mediante un entorno de seguridad que limita el acceso a los datos de otras apps.","Android isolates apps using a security sandbox that limits access to other apps' data.")};
-            case "battery":return new String[]{tr("Un ciclo de batería equivale aproximadamente a consumir una capacidad completa acumulada, no necesariamente en una sola carga.","A battery cycle is roughly one full capacity of accumulated usage, not necessarily in one charging session."),tr("La salud de batería y el nivel de carga actual no son el mismo porcentaje.","Battery health and current charge level are not the same percentage."),tr("La capacidad útil de una batería de litio puede variar con la temperatura y el envejecimiento.","Usable lithium battery capacity can vary with temperature and aging."),tr("El voltaje de una batería cambia durante la carga y descarga.","Battery voltage changes during charging and discharging.")};
+            case "cpu":return new String[]{tr("SoC significa System on a Chip: integra varios componentes, como CPU y GPU, en un chip.","SoC means System on a Chip: it integrates several components, such as the CPU and GPU, into one chip."),tr("La frecuencia de un procesador suele variar según la carga de trabajo y los límites térmicos.","Processor frequency often varies with workload and thermal limits."),tr("Un GHz equivale a mil millones de ciclos por segundo.","One GHz equals one billion cycles per second."),tr("Un procesador de 64 bits puede ejecutar un sistema Android de 32 bits si el fabricante lo configura así.","A 64-bit processor can run a 32-bit Android system if the manufacturer configures it that way."),tr("La GPU también ayuda a dibujar la interfaz, no solo los videojuegos.","The GPU also helps render the interface, not just games."),tr("Más núcleos no siempre significan más rendimiento: también importan la arquitectura y el trabajo que se realiza.","More cores do not always mean higher performance: architecture and workload matter."),tr("El estrangulamiento térmico reduce la velocidad para controlar la temperatura.","Thermal throttling reduces speed to control temperature.")};
+            case "ram":return new String[]{tr("La RAM es volátil: pierde su contenido cuando deja de recibir energía.","RAM is volatile: it loses its contents without power."),tr("Android mantiene procesos en caché para que algunas apps se abran más rápido.","Android caches processes so some apps can reopen faster."),tr("zRAM utiliza memoria comprimida para ayudar a gestionar la presión de memoria.","zRAM uses compressed memory to help manage memory pressure."),tr("La RAM utilizable puede ser menor que la anunciada debido a reservas del sistema y del hardware.","Usable RAM can be less than the advertised amount due to system and hardware reservations."),tr("La memoria disponible incluye memoria que Android puede recuperar cuando la necesita.","Available memory includes memory Android can reclaim when needed."),tr("La RAM y el almacenamiento son componentes distintos, aunque ambos se expresen en GB.","RAM and storage are different components, even though both are measured in GB.")};
+            case "storage":return new String[]{tr("Un GB decimal equivale a 1.000 millones de bytes; un GiB equivale a 1.073.741.824 bytes.","A decimal GB equals one billion bytes; a GiB equals 1,073,741,824 bytes."),tr("La capacidad de almacenamiento anunciada incluye espacio que puede estar reservado al sistema.","Advertised storage capacity includes space that may be reserved for the system."),tr("El tamaño de un APK no incluye necesariamente los datos y archivos que crea la aplicación al usarla.","An APK's size does not necessarily include the data and files an app creates during use."),tr("Desinstalar una aplicación suele recuperar más espacio que eliminar solo su caché.","Uninstalling an app usually recovers more space than clearing only its cache."),tr("El almacenamiento flash no necesita piezas mecánicas móviles para guardar datos.","Flash storage needs no moving mechanical parts to store data."),tr("La memoria disponible de la partición de datos puede diferir del espacio total anunciado.","Free space in the data partition may differ from advertised total storage.")};
+            case "display":return new String[]{tr("60 Hz significa que la pantalla puede actualizar su imagen 60 veces por segundo.","60 Hz means the display can refresh its image 60 times per second."),tr("La resolución y la frecuencia de actualización son características diferentes.","Resolution and refresh rate are different characteristics."),tr("Android utiliza unidades independientes de densidad (dp) para mantener tamaños de interfaz comparables entre pantallas.","Android uses density-independent units (dp) to keep interface sizes comparable across displays."),tr("Una pantalla de mayor resolución no garantiza automáticamente una mejor reproducción de colores.","A higher-resolution display does not automatically guarantee better color reproduction."),tr("En una pantalla OLED cada píxel emite su propia luz; en una LCD suele haber retroiluminación.","On an OLED display each pixel emits its own light; an LCD usually has a backlight."),tr("Los píxeles por pulgada dependen tanto de la resolución como del tamaño físico de la pantalla.","Pixels per inch depend on both resolution and physical screen size.")};
+            case "system":return new String[]{tr("Android utiliza el kernel Linux como base de su sistema operativo.","Android uses the Linux kernel as the foundation of its operating system."),tr("El nivel de API identifica la versión de las interfaces de programación de Android.","The API level identifies the version of Android's programming interfaces."),tr("El parche de seguridad y la versión de Android son datos distintos.","The security patch and Android version are separate pieces of information."),tr("Android aísla aplicaciones mediante un entorno de seguridad que limita el acceso a los datos de otras apps.","Android isolates apps using a security sandbox that limits access to other apps' data."),tr("Una actualización de seguridad puede corregir fallos sin cambiar la versión principal de Android.","A security update can fix vulnerabilities without changing the major Android version."),tr("Dos teléfonos con la misma versión de Android pueden tener funciones diferentes debido al fabricante.","Two phones on the same Android version can have different features due to the manufacturer.")};
+            case "battery":return new String[]{tr("Un ciclo de batería equivale aproximadamente a consumir una capacidad completa acumulada, no necesariamente en una sola carga.","A battery cycle is roughly one full capacity of accumulated usage, not necessarily in one charging session."),tr("La salud de batería y el nivel de carga actual no son el mismo porcentaje.","Battery health and current charge level are not the same percentage."),tr("La capacidad útil de una batería de litio puede variar con la temperatura y el envejecimiento.","Usable lithium battery capacity can vary with temperature and aging."),tr("El voltaje de una batería cambia durante la carga y descarga.","Battery voltage changes during charging and discharging."),tr("Los Wh expresan energía, mientras que los mAh expresan carga eléctrica.","Wh measures energy, while mAh measures electrical charge."),tr("La carga suele reducir su velocidad al acercarse al nivel máximo.","Charging often slows as the battery approaches full charge.")};
+            case "camera":return new String[]{tr("Un megapíxel equivale a un millón de píxeles.","One megapixel equals one million pixels."),tr("Más megapíxeles no garantizan mejores fotos: la óptica, el sensor y el procesamiento también importan.","More megapixels do not guarantee better photos: optics, sensor and processing matter too."),tr("Una apertura f/1.8 es relativamente mayor que f/2.4.","An f/1.8 aperture is relatively wider than f/2.4."),tr("El zoom digital recorta o amplía la imagen; no es igual al zoom óptico.","Digital zoom crops or enlarges an image; it is not the same as optical zoom."),tr("La estabilización óptica puede compensar pequeños movimientos de la cámara.","Optical stabilization can compensate for small camera movements."),tr("La cámara ultra gran angular permite abarcar una escena más amplia.","An ultra-wide camera captures a wider scene.")};
+            case "maintenance":return new String[]{tr("Android puede recuperar memoria en caché sin intervención del usuario.","Android can reclaim cached memory without user intervention."),tr("Borrar archivos libera almacenamiento, no necesariamente RAM.","Deleting files frees storage, not necessarily RAM."),tr("La caché puede reconstruirse cuando vuelves a usar una aplicación.","Cache can be rebuilt when you use an app again.")};
+            case "clean":return new String[]{tr("Una copia de un instalador APK puede ocupar espacio aunque la aplicación ya esté instalada.","An APK installer copy can take up space even when the app is installed."),tr("Los archivos de una tarjeta SD pueden estar en una partición distinta a la memoria interna.","SD card files may reside on a different partition from internal storage."),tr("Eliminar caché no equivale a eliminar los archivos personales de una aplicación.","Clearing cache is not the same as deleting an app's personal files.")};
+            case "profiles":return new String[]{tr("El ahorro de batería de Android puede limitar la actividad en segundo plano.","Android battery saver can limit background activity."),tr("La sincronización automática mantiene actualizados ciertos datos de cuentas y aplicaciones.","Auto-sync keeps certain account and app data up to date."),tr("La pantalla puede ser una parte importante del consumo energético del teléfono.","The display can account for a substantial share of a phone's energy use.")};
+            case "widget":return new String[]{tr("Android decide cuándo ejecutar muchas actualizaciones periódicas de los widgets.","Android decides when to execute many periodic widget updates."),tr("Un widget usa una interfaz que el launcher puede mostrar sin abrir la actividad principal.","A widget uses an interface that the launcher can display without opening the main activity."),tr("El tamaño disponible de un widget depende de la cuadrícula del launcher.","Available widget size depends on the launcher's grid.")};
+            case "preferences":return new String[]{tr("Los colores de acento cambian la apariencia, no la potencia del dispositivo.","Accent colors change appearance, not device power."),tr("El tema oscuro puede reducir el consumo de una pantalla OLED, dependiendo del contenido.","Dark mode can reduce OLED display power consumption depending on content."),tr("El idioma de una aplicación puede ser independiente del idioma del sistema.","An app's language can be independent of the system language.")};
+            case "apps":return new String[]{tr("Un APK contiene recursos y código de una aplicación, pero no necesariamente todos sus datos posteriores.","An APK contains app resources and code, but not necessarily all subsequent app data."),tr("Android verifica las firmas de aplicaciones para comprobar la identidad de sus actualizaciones.","Android verifies app signatures to check the identity of updates."),tr("Las aplicaciones instaladas pueden crear archivos temporales durante el uso.","Installed apps can create temporary files during use.")};
+            case "specs":return new String[]{tr("El nombre del modelo, la versión de Android y el hardware describen aspectos diferentes del mismo teléfono.","Model name, Android version and hardware describe different aspects of the same phone."),tr("Algunas características de hardware no están disponibles para aplicaciones de terceros.","Some hardware characteristics are unavailable to third-party apps.")};
             default:return new String[0];
         }
     }
@@ -266,6 +274,7 @@ public final class MainActivity extends Activity {
                 case "specs":case "display":canvas.drawRoundRect(6,2,18,22,3,3,p);canvas.drawLine(10,18,14,18,p);break;
                 case "preferences":case "system":canvas.drawCircle(12,12,3,p);canvas.drawCircle(12,12,8,p);for(int j=0;j<4;j++){double rad=j*Math.PI/2;canvas.drawLine(12+(float)Math.cos(rad)*8,12+(float)Math.sin(rad)*8,12+(float)Math.cos(rad)*10.5f,12+(float)Math.sin(rad)*10.5f,p);}break;
                 case "cpu":case "ram":canvas.drawRoundRect(5,5,19,19,3,3,p);for(int j=8;j<=16;j+=8){canvas.drawLine(j,2,j,5,p);canvas.drawLine(j,19,j,22,p);canvas.drawLine(2,j,5,j,p);canvas.drawLine(19,j,22,j,p);}break;
+                case "camera":canvas.drawRoundRect(3,6,21,19,3,3,p);canvas.drawCircle(12,12.5f,4,p);canvas.drawLine(9,3,15,3,p);canvas.drawLine(10,3,8,6,p);canvas.drawLine(14,3,16,6,p);break;
                 case "storage":canvas.drawRoundRect(3,5,21,19,3,3,p);canvas.drawLine(3,14,21,14,p);canvas.drawCircle(17,16.5f,0.7f,p);break;
                 case "battery":canvas.drawRoundRect(5,6,19,19,3,3,p);canvas.drawLine(10,3,14,3,p);canvas.drawLine(9,12,15,12,p);break;
                 default:canvas.drawCircle(12,12,8,p);
@@ -397,7 +406,8 @@ public final class MainActivity extends Activity {
         summaryTile(r,tr("Batería","Battery"),level>=0&&scale>0?pct(level,scale)+"%":tr("No disponible","Unavailable"),temp==Integer.MIN_VALUE?tr("Temperatura no disponible","Temperature unavailable"):String.format(Locale.US,"%.1f °C",temp/10.0),"battery",true);
         r=tileRow();summaryTile(r,tr("Pantalla","Display"),String.format(Locale.US,"%.1f Hz",mode.getRefreshRate()),mode.getPhysicalWidth()+" × "+mode.getPhysicalHeight()+" px","display",false);
         summaryTile(r,tr("Sistema","System"),"Android "+Build.VERSION.RELEASE,Build.MANUFACTURER+" "+Build.MODEL,"system",true);
-        button(body,tr("Actualizar información","Refresh information"),()->specs());
+        LinearLayout cameras=card();actionTile(cameras,"camera",tr("Cámaras","Cameras"),tr("Frontal y traseras · especificaciones","Front and rear · specifications"),()->specDetail("camera"));
+        button(body,tr("Actualizar información","Refresh information"),()->specs());showFact("specs");
     }
 
     private void selectionTools(LinearLayout parent,List<CheckBox> boxes){
@@ -409,7 +419,7 @@ public final class MainActivity extends Activity {
         base("widget",tr("Widget de inicio","Home screen widget"),tr("Mantén pulsada una zona vacía de tu pantalla de inicio, abre Widgets y añade el optimizador.","Long-press an empty area on your home screen, open Widgets and add the optimizer."));
         text(body,tr("La RAM se actualiza al tocar ↻ y aproximadamente cada 30 minutos, según Android.","RAM updates when tapping ↻ and approximately every 30 minutes, subject to Android."),14,MUTED,false);
         button(body,tr("Actualizar widget","Refresh widget"),()->{OptimizerWidget.refresh(this);toast(tr("Widget actualizado.","Widget refreshed."));});
-        if(Build.VERSION.SDK_INT>=34){text(body,tr("En Android 14 o superior el botón abre la gestión de RAM. Android impide cerrar procesos de otras aplicaciones desde el widget.","On Android 14 or later the button opens RAM management. Android prevents closing other apps' processes from the widget."),14,INK,true);showTips("widget");return;}
+        if(Build.VERSION.SDK_INT>=34){text(body,tr("En Android 14 o superior el botón abre la gestión de RAM. Android impide cerrar procesos de otras aplicaciones desde el widget.","On Android 14 or later the button opens RAM management. Android prevents closing other apps' processes from the widget."),14,INK,true);showTips("widget");showFact("widget");return;}
         text(body,tr("Sin selección guardada, el botón utiliza apps de usuario elegibles automáticamente. Puedes limitarlo a una lista propia. Evita cerrar apps de mensajería, música, descargas o trabajo activo; el filtro automático no es perfecto.","Without a saved selection, the button targets eligible user apps automatically. You can restrict it to your own list. Avoid messaging, music, downloads or active work apps; automatic filtering is not perfect."),14,MUTED,false);
         final HashSet<String> chosen=new HashSet<>(OptimizerWidget.selected(this));
         button(body,tr("Guardar selección para el widget","Save selection for widget"),()->{
@@ -419,7 +429,7 @@ public final class MainActivity extends Activity {
         try{PackageManager pm=getPackageManager();List<ApplicationInfo> apps=userApps();if(apps.isEmpty())text(body,tr("No hay aplicaciones seleccionables.","No selectable apps."),14,MUTED,false);
             final ArrayList<CheckBox> boxes=new ArrayList<>();selectionTools(body,boxes);for(ApplicationInfo a:apps){CheckBox cb=new CheckBox(this);boxes.add(cb);cb.setText(a.loadLabel(pm));cb.setTextColor(INK);cb.setButtonTintList(android.content.res.ColorStateList.valueOf(ACCENT));cb.setPadding(dp(4),dp(6),dp(4),dp(6));cb.setChecked(chosen.contains(a.packageName));body.addView(cb);cb.setOnCheckedChangeListener((v,checked)->{if(checked)chosen.add(a.packageName);else chosen.remove(a.packageName);});}
         }catch(Exception e){text(body,tr("No fue posible consultar las aplicaciones.","Could not query apps."),14,MUTED,false);}
-        showTips("widget");
+        showTips("widget");showFact("widget");
     }
     private boolean routeWidget(Intent i){
         String entry=i==null?null:i.getStringExtra(OptimizerWidget.ENTRY);if(entry==null)return false;
@@ -509,8 +519,83 @@ public final class MainActivity extends Activity {
         text(panel,tr("La cifra es orientativa y depende del sensor; no equivale a una medición calibrada de fábrica.","The result is approximate and depends on the sensor; it is not a calibrated factory measurement."),12,MUTED,false);
     }
 
+
+    private String cameraNumbers(float[] values,String suffix){
+        if(values==null||values.length==0)return null;
+        StringBuilder out=new StringBuilder();
+        for(float v:values){if(!Float.isNaN(v)&&v>0){if(out.length()>0)out.append(" / ");out.append(String.format(Locale.getDefault(),"%.1f",v)).append(suffix);}}
+        return out.length()>0?out.toString():null;
+    }
+    private android.util.Size maxImage(android.util.Size[] values){
+        android.util.Size best=null;
+        if(values!=null)for(android.util.Size s:values)if(s!=null&&(best==null||(long)s.getWidth()*s.getHeight()>(long)best.getWidth()*best.getHeight()))best=s;
+        return best;
+    }
+    private String resolution(android.util.Size s,boolean mp){
+        if(s==null)return null;
+        return s.getWidth()+" × "+s.getHeight()+(mp?String.format(Locale.getDefault()," · %.1f MP",(double)s.getWidth()*s.getHeight()/1000000.0):" px");
+    }
+    private String cameraFacing(Integer facing){
+        if(facing==null)return tr("Orientación desconocida","Unknown facing");
+        if(facing==android.hardware.camera2.CameraCharacteristics.LENS_FACING_FRONT)return tr("Frontal","Front");
+        if(facing==android.hardware.camera2.CameraCharacteristics.LENS_FACING_BACK)return tr("Trasera","Rear");
+        return tr("Externa u otra","External or other");
+    }
+    private void cameraDetails(){
+        final LinearLayout panel=card();text(panel,tr("Cámaras detectadas","Detected cameras"),20,INK,true);
+        final TextView loading=text(panel,tr("Consultando metadatos…","Reading metadata…"),14,MUTED,false);
+        final int gen=generation;
+        new Thread(()->{
+            final ArrayList<String[]> rows=new ArrayList<>();
+            try{
+                android.hardware.camera2.CameraManager mgr=(android.hardware.camera2.CameraManager)getSystemService(CAMERA_SERVICE);
+                if(mgr!=null){
+                    LinkedHashSet<String> ids=new LinkedHashSet<>(Arrays.asList(mgr.getCameraIdList()));
+                    Set<String> publicIds=new HashSet<>(ids);
+                    if(Build.VERSION.SDK_INT>=29){for(String id:new ArrayList<>(ids))try{ids.addAll(mgr.getCameraCharacteristics(id).getPhysicalCameraIds());}catch(Exception ignored){}}
+                    for(String id:ids){
+                        try{
+                            android.hardware.camera2.CameraCharacteristics c=mgr.getCameraCharacteristics(id);
+                            Integer facing=c.get(android.hardware.camera2.CameraCharacteristics.LENS_FACING);
+                            android.util.Size pixels=c.get(android.hardware.camera2.CameraCharacteristics.SENSOR_INFO_PIXEL_ARRAY_SIZE);
+                            android.hardware.camera2.params.StreamConfigurationMap map=c.get(android.hardware.camera2.CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP);
+                            android.util.Size jpeg=map==null?null:maxImage(map.getOutputSizes(android.graphics.ImageFormat.JPEG));
+                            android.util.Size video=map==null?null:maxImage(map.getOutputSizes(android.media.MediaRecorder.class));
+                            Boolean flash=c.get(android.hardware.camera2.CameraCharacteristics.FLASH_INFO_AVAILABLE);
+                            Float minFocus=c.get(android.hardware.camera2.CameraCharacteristics.LENS_INFO_MINIMUM_FOCUS_DISTANCE);
+                            int[] modes=c.get(android.hardware.camera2.CameraCharacteristics.CONTROL_AF_AVAILABLE_MODES);
+                            boolean af=false;if(modes!=null)for(int mode:modes)if(mode!=android.hardware.camera2.CameraMetadata.CONTROL_AF_MODE_OFF&&mode!=android.hardware.camera2.CameraMetadata.CONTROL_AF_MODE_EDOF)af=true;
+                            String focus=modes==null?null:af?tr("Enfoque automático disponible","Autofocus available"):minFocus!=null&&minFocus==0f?tr("Enfoque fijo","Fixed focus"):tr("No se reporta enfoque automático","Autofocus not reported");
+                            String kind=publicIds.contains(id)?tr("ID visible","Visible ID"):tr("ID físico asociado","Associated physical ID");
+                            if(Build.VERSION.SDK_INT>=28&&!c.getPhysicalCameraIds().isEmpty())kind=tr("Cámara lógica (puede agrupar lentes)","Logical camera (may group lenses)");
+                            rows.add(new String[]{cameraFacing(facing),id,kind,resolution(pixels,true),resolution(jpeg,true),cameraNumbers(c.get(android.hardware.camera2.CameraCharacteristics.LENS_INFO_AVAILABLE_APERTURES),""),cameraNumbers(c.get(android.hardware.camera2.CameraCharacteristics.LENS_INFO_AVAILABLE_FOCAL_LENGTHS)," mm"),flash==null?null:flash?tr("Sí","Yes"):tr("No","No"),focus,resolution(video,false)});
+                        }catch(Exception e){rows.add(new String[]{tr("Cámara","Camera"),id,tr("Metadatos no disponibles","Metadata unavailable"),null,null,null,null,null,null,null});}
+                    }
+                }
+            }catch(Exception ignored){}
+            runOnUiThread(()->{
+                if(gen!=generation||isFinishing())return;
+                loading.setVisibility(View.GONE);
+                if(rows.isEmpty()){text(panel,tr("No se pudieron consultar las cámaras en este dispositivo.","Could not query cameras on this device."),14,MUTED,false);return;}
+                rows.sort((a,b)->{int c=a[0].compareTo(b[0]);return c!=0?c:a[1].compareTo(b[1]);});
+                for(String[] r:rows){
+                    LinearLayout p=new LinearLayout(this);p.setOrientation(LinearLayout.VERTICAL);p.setPadding(dp(12),dp(12),dp(12),dp(12));p.setBackground(surface(blendColor(PANEL,BG,15),16));panel.addView(p,new LinearLayout.LayoutParams(-1,-2));space(panel,10);
+                    text(p,r[0]+" · ID "+r[1],18,ACCENT,true);text(p,r[2],12,MUTED,false);space(p,10);
+                    detail(p,tr("Resolución del sensor reportada","Reported sensor resolution"),r[3]);
+                    detail(p,tr("Foto JPEG máxima","Maximum JPEG photo"),r[4]);
+                    detail(p,tr("Apertura (número f)","Aperture (f-number)"),r[5]);
+                    detail(p,tr("Distancia focal real","Actual focal length"),r[6]);
+                    detail(p,tr("Flash","Flash"),r[7]);
+                    detail(p,tr("Enfoque","Focus"),r[8]);
+                    detail(p,tr("Tamaño de salida de video máximo","Maximum video output size"),r[9]);
+                }
+                text(panel,tr("Android puede ocultar lentes auxiliares o limitar los metadatos. Los tamaños reportados no garantizan los modos de grabación de la app de cámara. No se abre la cámara ni se toman fotografías.","Android may hide auxiliary lenses or limit metadata. Reported sizes do not guarantee recording modes in the camera app. No camera is opened and no photos are taken."),12,MUTED,false);
+            });
+        }).start();
+    }
+
     private void specDetail(String key){
-        String title="cpu".equals(key)?"CPU / GPU":"ram".equals(key)?"RAM":"storage".equals(key)?tr("Almacenamiento","Storage"):"battery".equals(key)?tr("Batería","Battery"):"display".equals(key)?tr("Pantalla","Display"):tr("Sistema","System");
+        String title="cpu".equals(key)?"CPU / GPU":"ram".equals(key)?"RAM":"storage".equals(key)?tr("Almacenamiento","Storage"):"battery".equals(key)?tr("Batería","Battery"):"display".equals(key)?tr("Pantalla","Display"):"camera".equals(key)?tr("Cámaras","Cameras"):tr("Sistema","System");
         base("spec_detail",title,tr("Información detallada del dispositivo.","Detailed device information."));
         lastDetail=key;button(body,tr("‹  Volver","‹  Back"),()->goBack());
         switch(key){
@@ -559,6 +644,7 @@ public final class MainActivity extends Activity {
         detail(battery,tr("Corriente instantánea (+ carga / − descarga)","Instant current (+ charging / − discharging)"),current==Integer.MIN_VALUE?null:String.format(Locale.US,"%.0f mA",current/1000.0));
                 break;
             }
+            case "camera": {cameraDetails();break;}
             case "display": {
         LinearLayout display=card();text(display,tr("Pantalla","Display"),21,ACCENT,true);
         android.view.Display d=getWindowManager().getDefaultDisplay();
@@ -592,8 +678,8 @@ public final class MainActivity extends Activity {
         
         actionTile(p,"maintenance",tr("Perfiles de optimización","Optimization profiles"),profileName(),()->profiles());
         actionTile(p,"system",tr("Guía de optimización","Optimization guide"),tr("Recomendaciones y ajustes","Recommendations and settings"),()->guide());
-        text(body,"J2 Core Optimizer v1.5 Beta 7",13,MUTED,true);
-        text(body,tr("Desarrollada con ChatGPT (GPT-6.2).","Developed with ChatGPT (GPT-6.2)."),12,MUTED,false);
+        text(body,"J2 Core Optimizer v1.5 Beta 8",13,MUTED,true);
+        text(body,tr("Desarrollada con ChatGPT (GPT-6.2).","Developed with ChatGPT (GPT-6.2)."),12,MUTED,false);showFact("preferences");
     }
     private void maintenance(){
         base("maintenance",tr("Limpieza","Clean"),tr("Herramientas de mantenimiento","Maintenance tools"));
@@ -603,7 +689,7 @@ public final class MainActivity extends Activity {
         actionTile(p,"storage",tr("Liberar espacio","Free storage"),tr("Archivos grandes y temporales","Large and temporary files"),()->clean());
         actionTile(p,"maintenance",tr("Analizar caché","Analyze cache"),tr("Revisa el espacio por aplicación","Review storage by app"),()->cacheReport());
         actionTile(p,"specs",tr("Administrar aplicaciones","Manage apps"),tr("Tamaño y ajustes de apps","App sizes and settings"),()->apps());
-        showTips("maintenance");
+        showTips("maintenance");showFact("maintenance");
     }
     private void quickRam(){
         if(Build.VERSION.SDK_INT>=34){ram();return;}
@@ -666,7 +752,7 @@ public final class MainActivity extends Activity {
         base("ram",tr("Liberar RAM","Free RAM"),tr("Selecciona aplicaciones que no estés usando. No se cierran aplicaciones del sistema.","Select apps you are not using. System apps are excluded."));
         LinearLayout p=card();text(p,bytes(availableRam())+tr(" disponibles ahora"," available now"),23,ACCENT,true);
         text(p,tr("Android administra la memoria automáticamente. Cerrar procesos puede retrasar notificaciones, interrumpir tareas o aumentar el consumo si se reinician. No selecciones apps de mensajería, música, descargas o trabajo activo.","Android manages memory automatically. Closing processes may delay notifications, interrupt tasks or increase power use if they restart. Do not select messaging, music, downloads or active work apps."),14,MUTED,false);
-        if(Build.VERSION.SDK_INT>=34){text(body,tr("Android 14 o superior impide cerrar procesos de otras apps desde aquí.","Android 14 or later prevents closing other apps' processes here."),14,INK,true);button(body,tr("Administrar aplicaciones","Manage apps"),()->apps());showTips("ram");return;}
+        if(Build.VERSION.SDK_INT>=34){text(body,tr("Android 14 o superior impide cerrar procesos de otras apps desde aquí.","Android 14 or later prevents closing other apps' processes here."),14,INK,true);button(body,tr("Administrar aplicaciones","Manage apps"),()->apps());showTips("ram");showFact("ram");return;}
         final ArrayList<ApplicationInfo> chosen=new ArrayList<>();final TextView status=text(body,tr("0 aplicaciones seleccionadas","0 apps selected"),14,ACCENT,true);
         button(body,tr("Liberar RAM de las seleccionadas","Free RAM from selected apps"),()->{
             if(chosen.isEmpty()){toast(tr("Selecciona al menos una aplicación.","Select at least one app."));return;}
@@ -676,7 +762,7 @@ public final class MainActivity extends Activity {
         try{PackageManager pm=getPackageManager();List<ApplicationInfo> apps=userApps();if(apps.isEmpty())text(body,tr("No se encontraron aplicaciones seleccionables.","No selectable apps found."),14,MUTED,false);
             final ArrayList<CheckBox> boxes=new ArrayList<>();selectionTools(body,boxes);for(ApplicationInfo a:apps){CheckBox cb=new CheckBox(this);boxes.add(cb);cb.setText(a.loadLabel(pm));cb.setTextColor(INK);cb.setButtonTintList(android.content.res.ColorStateList.valueOf(ACCENT));cb.setPadding(dp(4),dp(6),dp(4),dp(6));body.addView(cb);cb.setOnCheckedChangeListener((v,checked)->{if(checked)chosen.add(a);else chosen.remove(a);status.setText(chosen.size()+tr(" aplicaciones seleccionadas"," apps selected"));});}
         }catch(Exception e){text(body,tr("No fue posible consultar las aplicaciones.","Could not query apps."),14,MUTED,false);}
-        showTips("ram");
+        showTips("ram");showFact("ram");
     }
     private void runRam(List<ApplicationInfo> apps){
         base("ramResult",tr("Resultado de RAM","RAM result"),tr("Midiendo memoria disponible antes y después.","Measuring available memory before and after."));
@@ -697,7 +783,7 @@ public final class MainActivity extends Activity {
         button(p,tr("Abrir almacenamiento del sistema","Open system storage"),()->open("android.os.storage.action.MANAGE_STORAGE",Settings.ACTION_INTERNAL_STORAGE_SETTINGS));
         button(p,tr("Limpiar caché de J2 Core Optimizer","Clear J2 Core Optimizer cache"),()->new AlertDialog.Builder(this).setTitle(tr("Limpiar caché propia","Clear own cache")).setMessage(tr("Solo se borrarán archivos temporales del optimizador, no los de otras aplicaciones.","Only the optimizer's temporary files will be deleted, not other apps' files.")).setNegativeButton(tr("Cancelar","Cancel"),null).setPositiveButton(tr("Limpiar","Clean"),(d,w)->clearOwn()).show());
         text(body,tr("Para limpiar la caché de otras apps, utiliza su pantalla de almacenamiento en Ajustes. No pulses Borrar datos si quieres conservar sus archivos y sesiones.","To clear other apps' cache, open their storage screen in Settings. Do not choose Clear data if you want to keep files and sessions."),14,MUTED,false);
-        showTips("clean");
+        showTips("clean");showFact("clean");
     }
     private long clearCacheDirectory(File root,File file)throws java.io.IOException{
         if(file==null||!file.exists())return 0;
