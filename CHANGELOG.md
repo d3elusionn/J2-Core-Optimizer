@@ -3,6 +3,30 @@
 All notable changes are documented here in reverse chronological order.
 Todos los cambios relevantes se documentan aquí, de la versión más reciente a la más antigua.
 
+## v1.5-beta.9 — 2026-12-12
+
+### English
+
+**Added**
+- Local device-specific facts based on detected model and hardware, with verified Galaxy J2 Core and Galaxy A11 model facts.
+- Personalized facts are prioritized in relevant sections and mixed with general facts, without consecutive repeats.
+- Unknown or unavailable specifications are not guessed. No personal identifiers, network requests or new permissions.
+
+**Fixed**
+- Camera list sorting compatibility with Android 6 (API 23).
+
+### Español
+
+**Añadido**
+- Curiosidades personalizadas localmente según modelo y hardware detectado, con datos de Galaxy J2 Core y Galaxy A11 verificados.
+- Se priorizan los datos del equipo y se combinan con curiosidades generales del apartado, sin repetir consecutivamente.
+- No se inventan especificaciones desconocidas. Sin identificadores personales, consultas a internet ni nuevos permisos.
+
+**Corregido**
+- Compatibilidad de ordenación de cámaras con Android 6 (API 23).
+
+Physical testing pending / Pruebas físicas pendientes.
+
 ## v1.5-beta.8 — 2026-12-12
 
 ### English
