@@ -39,10 +39,146 @@ public final class MainActivity extends Activity {
     private String profile="equilibrio";
     private String pendingProfile;
     private boolean pendingSync;
-    private String profileName(){return "rendimiento".equals(profile)?tr("Rendimiento","Performance"):"autonomia".equals(profile)?tr("Autonomía","Battery life"):tr("Equilibrio","Balanced");}
+    private String profileName(){return "ultra".equals(profile)?"Ultra Performance":"rendimiento".equals(profile)?tr("Rendimiento","Performance"):"autonomia".equals(profile)?tr("Autonomía","Battery life"):tr("Equilibrio","Balanced");}
     private void storeProfile(){getPreferences(MODE_PRIVATE).edit().putString("profile",profile).apply();}
+
+    private static final String SECURE_ANIMATION_PERMISSION="android.permission.WRITE_SECURE_SETTINGS";
+    private static final String[] ULTRA_ANIM_KEYS={"window_animation_scale","transition_animation_scale","animator_duration_scale"};
+    private static final String NULL_SETTING="__unset__";
+    private boolean ultraBusy=false;
+    private android.content.SharedPreferences ultraPrefs(){return getSharedPreferences("ultra_restore",MODE_PRIVATE);}
+    private boolean canChangeAnimations(){return android.os.Process.myUid()/100000==0&&checkSelfPermission(SECURE_ANIMATION_PERMISSION)==PackageManager.PERMISSION_GRANTED;}
+    private String animationValue(String key){return Settings.Global.getString(getContentResolver(),key);}
+    private boolean sameScale(String a,String b){
+        if(Objects.equals(a,b))return true;
+        if(a==null||b==null)return false;
+        try{return Math.abs(Float.parseFloat(a)-Float.parseFloat(b))<0.0001f;}catch(Exception e){return false;}
+    }
+    private String ultraAnimations(boolean restore){
+        android.content.SharedPreferences prefs=ultraPrefs();
+        if(restore&&prefs.getAll().isEmpty())return tr("Animaciones: sin copia pendiente","Animations: no saved changes");
+        if(!canChangeAnimations())return restore?tr("Animaciones: respaldo conservado; vuelve a autorizar ADB para restaurar","Animations: backup retained; grant ADB permission again to restore"):tr("Animaciones: sin autorización ADB","Animations: no ADB authorization");
+        if(!restore){
+            try{
+                android.content.SharedPreferences.Editor editor=prefs.edit();
+                for(String key:ULTRA_ANIM_KEYS)if(!prefs.contains(key)){
+                    String old=animationValue(key);
+                    editor.putString(key,old==null?NULL_SETTING:old);
+                }
+                if(!editor.commit())return tr("Animaciones: no se guardó el respaldo; sin cambios","Animations: backup not saved; no changes");
+            }catch(Exception e){return tr("Animaciones: no se pudo leer o guardar el respaldo","Animations: could not read or save backup");}
+        }
+        int verified=0,requested=0;
+        for(String key:ULTRA_ANIM_KEYS){
+            if(restore&&!prefs.contains(key))continue;
+            requested++;
+            try{
+                String value=restore?prefs.getString(key,NULL_SETTING):"0.5";
+                String expected=NULL_SETTING.equals(value)?null:value;
+                if(Settings.Global.putString(getContentResolver(),key,expected)&&sameScale(expected,animationValue(key))){
+                    verified++;
+                    if(restore)prefs.edit().remove(key).commit();
+                }
+            }catch(Exception ignored){}
+        }
+        return tr("Animaciones: ","Animations: ")+verified+"/"+requested+tr(" valores verificados"," values verified")+(verified<requested?tr(" · respaldo conservado para restaurar"," · backup retained for restore"):"");
+    }
+    private void ultraAdb(){
+        base("ultraAdb",tr("Animaciones avanzadas","Advanced animations"),tr("Autorización opcional desde un computador; sin root ni Shizuku.","Optional computer authorization; no root or Shizuku."));
+        LinearLayout p=card();text(p,canChangeAnimations()?tr("Autorizado","Authorized"):tr("Sin autorización","Not authorized"),20,ACCENT,true);
+        text(p,tr("En Android 8.1 habilita las opciones de desarrollador y la depuración USB, conecta el teléfono a un computador de confianza con Android Platform Tools y acepta su huella. Ejecuta el comando solo si confías en esta versión de la app. Este permiso permite escribir ajustes protegidos; aquí se utiliza únicamente para las tres escalas de animación.","On Android 8.1 enable developer options and USB debugging, connect to a trusted computer with Android Platform Tools and accept its fingerprint. Run the command only if you trust this app build. This permission allows protected settings writes; this feature uses it only for the three animation scales."),14,MUTED,false);
+        String command="adb shell pm grant "+getPackageName()+" "+SECURE_ANIMATION_PERMISSION;
+        text(p,command,13,INK,true);
+        button(p,tr("Copiar comando","Copy command"),()->copyUltraCommand(command));
+        button(p,tr("Actualizar autorización","Refresh authorization"),()->ultraAdb());
+        text(p,tr("Puedes ajustar las tres escalas manualmente a 0,5× en las opciones de desarrollador sin conceder este permiso. La app no puede restaurar automáticamente cambios manuales que no haya respaldado.","You can manually set the three scales to 0.5× in developer options without granting this permission. The app cannot automatically restore manual changes it did not back up."),13,MUTED,false);
+        button(p,tr("Opciones de desarrollador","Developer options"),()->open(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS,Settings.ACTION_SETTINGS));
+        LinearLayout restore=card();
+        text(restore,tr("Revocar acceso","Revoke access"),17,INK,true);
+        text(restore,tr("Primero restaura los ajustes guardados. Después puedes revocar el permiso desde ADB y desactivar la depuración USB.","Restore saved settings first. You can then revoke the permission using ADB and turn off USB debugging."),13,MUTED,false);
+        String revoke="adb shell pm revoke "+getPackageName()+" "+SECURE_ANIMATION_PERMISSION;
+        text(restore,revoke,13,INK,true);button(restore,tr("Copiar comando de revocación","Copy revoke command"),()->copyUltraCommand(revoke));
+    }
+    private void copyUltraCommand(String command){
+        android.content.ClipboardManager cb=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+        if(cb!=null){cb.setPrimaryClip(android.content.ClipData.newPlainText("ADB",command));toast(tr("Comando copiado","Command copied"));}
+    }
+    private boolean ultraEligible(ApplicationInfo a){
+        String pkg=a.packageName,lower=pkg.toLowerCase(Locale.ROOT);
+        if(pkg.equals(getPackageName())||(a.flags&(ApplicationInfo.FLAG_SYSTEM|ApplicationInfo.FLAG_UPDATED_SYSTEM_APP))!=0)return false;
+        PackageManager pm=getPackageManager();
+        android.content.pm.ResolveInfo home=pm.resolveActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),PackageManager.MATCH_DEFAULT_ONLY);
+        if(home!=null&&home.activityInfo!=null&&pkg.equals(home.activityInfo.packageName))return false;
+        String ime=Settings.Secure.getString(getContentResolver(),Settings.Secure.DEFAULT_INPUT_METHOD);
+        if(ime!=null&&ime.startsWith(pkg+"/"))return false;
+        if(pkg.equals("moe.shizuku.privileged.api")||a.category==ApplicationInfo.CATEGORY_AUDIO||a.category==ApplicationInfo.CATEGORY_SOCIAL||a.category==ApplicationInfo.CATEGORY_MAPS)return false;
+        for(String word:new String[]{"whatsapp","messaging","telegram","signal","spotify","music","phone","clock","alarm","keyboard","launcher","download","navigation","vpn","discord","mail","bank","authenticator","shizuku"})if(lower.contains(word))return false;
+        return true;
+    }
+    private void ultraScreen(){
+        base("ultra",tr("Ultra Performance","Ultra Performance"),tr("Optimización puntual para equipos de poca memoria. No hay tareas periódicas.","On-demand optimization for low-memory devices. No periodic tasks."));
+        LinearLayout p=card();ActivityManager.MemoryInfo m=new ActivityManager.MemoryInfo();((ActivityManager)getSystemService(ACTIVITY_SERVICE)).getMemoryInfo(m);
+        detail(p,tr("RAM disponible","Available RAM"),bytes(m.availMem));
+        text(p,m.lowMemory?tr("Android informa presión de memoria.","Android reports memory pressure."):tr("Android no informa presión de memoria. No cierres apps si no lo necesitas.","Android reports no memory pressure. Avoid closing apps unnecessarily."),13,MUTED,false);
+        StatFs disk=new StatFs(Environment.getDataDirectory().getPath());
+        detail(p,tr("Espacio libre","Free storage"),bytes(disk.getAvailableBytes()));
+        if(disk.getAvailableBytes()<Math.max(500000000L,disk.getTotalBytes()/10))button(p,tr("Revisar archivos grandes","Review large files"),()->clean());
+        final CheckBox animation=new CheckBox(this);animation.setText(tr("Animaciones del sistema a 0,5×","System animations at 0.5×"));animation.setTextColor(INK);animation.setChecked(canChangeAnimations());animation.setEnabled(canChangeAnimations());p.addView(animation);
+        button(p,canChangeAnimations()?tr("Permiso ADB y restauración","ADB permission and restore"):tr("Configurar animaciones (ADB opcional)","Set up animations (optional ADB)"),()->ultraAdb());
+        final CheckBox sync=new CheckBox(this);sync.setText(tr("Pausar sincronización automática (opcional)","Pause auto-sync (optional)"));sync.setTextColor(INK);sync.setChecked(false);p.addView(sync);
+        final CheckBox cache=new CheckBox(this);cache.setText(tr("Limpiar solo la caché del optimizador","Clear optimizer cache only"));cache.setTextColor(INK);cache.setChecked(false);p.addView(cache);
+        text(p,tr("Pausar la sincronización puede retrasar correo y contactos. Las animaciones más cortas mejoran la fluidez percibida, no la potencia de CPU.","Pausing sync may delay mail and contacts. Shorter animations improve perceived responsiveness, not CPU power."),13,MUTED,false);
+        final ArrayList<ApplicationInfo> chosen=new ArrayList<>();
+        final TextView status=text(body,tr("0 aplicaciones seleccionadas","0 apps selected"),14,ACCENT,true);
+        primary(body,tr("Aplicar Ultra Performance","Apply Ultra Performance"),()->{
+            if(ultraBusy){toast(tr("Optimización en curso","Optimization in progress"));return;}
+            if(!animation.isChecked()&&!sync.isChecked()&&!cache.isChecked()&&chosen.isEmpty()){toast(tr("Selecciona al menos una acción","Select at least one action"));return;}
+            final ArrayList<ApplicationInfo> targets=new ArrayList<>(chosen);
+            new AlertDialog.Builder(this).setTitle(tr("Aplicar optimización","Apply optimization")).setMessage(tr("Solo se ejecutarán las acciones seleccionadas. Cerrar procesos puede interrumpir tareas y no garantiza liberar RAM. Equilibrio restaura los ajustes guardados; no recupera procesos cerrados ni caché eliminada.","Only selected actions will run. Closing processes may interrupt tasks and does not guarantee freed RAM. Balanced restores saved settings; it cannot recover stopped processes or deleted cache.")).setNegativeButton(tr("Cancelar","Cancel"),null).setPositiveButton(tr("Aplicar","Apply"),(d,w)->applyUltra(animation.isChecked(),sync.isChecked(),cache.isChecked(),targets)).show();
+        });
+        button(body,tr("Restaurar ajustes guardados","Restore saved settings"),()->new AlertDialog.Builder(this).setTitle(tr("Restaurar","Restore")).setMessage(tr("Selecciona Equilibrio y restaura los ajustes guardados por la app, incluso si los cambiaste manualmente después.","Select Balanced and restore app-saved settings, even if you manually changed them afterwards.")).setNegativeButton(tr("Cancelar","Cancel"),null).setPositiveButton(tr("Restaurar","Restore"),(d,w)->beginProfile("equilibrio",true,false)).show());
+        text(body,tr("Aplicaciones prescindibles","Nonessential apps"),18,INK,true);
+        text(body,tr("Marca solo aplicaciones que no estés utilizando. Por defecto no se selecciona ninguna. Se excluyen aplicaciones del sistema, teclado, inicio y categorías sensibles conocidas. El filtro no es perfecto.","Select only apps you are not using. None are selected by default. System, keyboard, launcher and known sensitive categories are excluded. Filtering is not perfect."),13,MUTED,false);
+        if(Build.VERSION.SDK_INT>=34){text(body,tr("Android 14+ restringe el cierre de otras apps. Usa los ajustes de cada aplicación.","Android 14+ restricts closing other apps. Use individual app settings."),13,MUTED,false);button(body,tr("Administrar aplicaciones","Manage apps"),()->apps());return;}
+        PackageManager pm=getPackageManager();int count=0;
+        for(ApplicationInfo a:userApps()){
+            if(!ultraEligible(a))continue;count++;
+            CheckBox cb=new CheckBox(this);cb.setText(a.loadLabel(pm));cb.setTextColor(INK);cb.setButtonTintList(android.content.res.ColorStateList.valueOf(ACCENT));body.addView(cb);
+            cb.setOnCheckedChangeListener((v,checked)->{if(checked)chosen.add(a);else chosen.remove(a);status.setText(chosen.size()+tr(" aplicaciones seleccionadas"," apps selected"));});
+        }
+        if(count==0)text(body,tr("No hay aplicaciones elegibles visibles.","No visible eligible apps."),13,MUTED,false);
+    }
+    private void applyUltra(boolean animation,boolean sync,boolean cache,List<ApplicationInfo> targets){
+        if(ultraBusy)return;ultraBusy=true;
+        long before=availableRam();
+        String animationResult=animation?ultraAnimations(false):tr("Animaciones: sin cambios","Animations: unchanged");
+        String syncResult=sync?syncActions("ultra",true):tr("Sincronización: sin cambios","Sync: unchanged");
+        profile="ultra";storeProfile();
+        base("ultraResult","Ultra Performance",tr("Resultado de las acciones","Action results"));
+        LinearLayout p=card();text(p,animationResult,15,INK,true);text(p,syncResult,14,MUTED,false);
+        final int gen=generation;
+        final TextView waiting=text(body,tr("Comprobando resultados…","Checking results…"),14,ACCENT,true);
+        new Thread(()->{
+            int sent=0;long removed=0;
+            try{
+                if(Build.VERSION.SDK_INT<34){ActivityManager am=(ActivityManager)getSystemService(ACTIVITY_SERVICE);for(ApplicationInfo a:targets)if(ultraEligible(a)){try{am.killBackgroundProcesses(a.packageName);sent++;}catch(Exception ignored){}}}
+                if(cache){File[] files=getCacheDir().listFiles();if(files!=null)for(File f:files)try{removed+=clearOwnCacheFile(f,getCacheDir());}catch(Exception ignored){}}
+                Thread.sleep(1000);
+            }catch(InterruptedException e){Thread.currentThread().interrupt();}catch(Exception ignored){}
+            final long after=availableRam(),deleted=removed;final int requests=sent;
+            runOnUiThread(()->{
+                ultraBusy=false;if(gen!=generation||isFinishing()||isDestroyed())return;
+                waiting.setVisibility(View.GONE);
+                LinearLayout result=card();detail(result,tr("RAM disponible antes y después","Available RAM before and after"),bytes(before)+" → "+bytes(after));detail(result,tr("Variación observada","Observed change"),delta(before,after));detail(result,tr("Solicitudes de cierre","Cleanup requests"),String.valueOf(requests));detail(result,tr("Caché propia eliminada","Own cache deleted"),bytes(deleted));
+                text(result,tr("La RAM varía por muchos factores. No se atribuye esta diferencia exclusivamente a la optimización. No se modifican frecuencias de CPU.","RAM changes for many reasons. This difference is not attributable solely to optimization. CPU clocks are unchanged."),13,MUTED,false);
+                button(body,tr("Volver a Ultra Performance","Back to Ultra Performance"),()->ultraScreen());OptimizerWidget.refresh(this);
+            });
+        }).start();
+    }
+
     private void profiles(){
         base("profiles",tr("Perfiles","Profiles"),tr("Selecciona un perfil y comprueba qué cambios aplica.","Choose a profile and see what actually changes."));
+        LinearLayout ultra=card();actionTile(ultra,"maintenance","Ultra Performance",tr("Optimización selectiva y animaciones opcionales","Selective optimization and optional animations"),()->ultraScreen());
         final CheckBox display=new CheckBox(this);display.setText(tr("Aplicar ajustes de pantalla (requiere permiso)","Apply display settings (permission required)"));display.setChecked(true);display.setTextColor(INK);display.setButtonTintList(android.content.res.ColorStateList.valueOf(ACCENT));body.addView(display);
         final CheckBox sync=new CheckBox(this);sync.setText(tr("Autonomía: pausar sincronización automática (puede retrasar correo y contactos)","Battery life: pause auto-sync (may delay email and contacts)"));sync.setTextColor(INK);sync.setButtonTintList(android.content.res.ColorStateList.valueOf(ACCENT));body.addView(sync);space(body,10);
         LinearLayout p=card();text(p,tr("Rendimiento","Performance"),20,INK,true);
@@ -50,7 +186,7 @@ public final class MainActivity extends Activity {
         primary(p,tr("Aplicar rendimiento","Apply performance"),()->beginProfile("rendimiento",display.isChecked(),false));
         actionTile(p,"display",tr("Animaciones","Animations"),tr("Ajustes manuales de Android","Manual Android settings"),()->open(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS,Settings.ACTION_SETTINGS));
         p=card();text(p,tr("Equilibrio","Balanced"),20,INK,true);
-        text(p,tr("Restaura los ajustes de pantalla y sincronización que modificó el optimizador.","Restores display and sync settings changed by the optimizer."),14,MUTED,false);
+        text(p,tr("Restaura los ajustes de pantalla, sincronización y animaciones respaldados por el optimizador.","Restores display, sync and animation settings backed up by the optimizer."),14,MUTED,false);
         primary(p,tr("Aplicar equilibrio","Apply balanced"),()->beginProfile("equilibrio",true,false));
         p=card();text(p,tr("Autonomía","Battery life"),20,INK,true);
         text(p,tr("Brillo máximo 35%, pantalla hasta 30 s y sincronización opcional. No cambia CPU ni activa el ahorro de Android sin intervención.","Brightness at most 35%, screen timeout at most 30 s and optional sync pause. Does not change CPU clocks or enable Android battery saver automatically."),14,MUTED,false);
@@ -91,7 +227,7 @@ public final class MainActivity extends Activity {
     private String syncActions(String id,boolean requested){
         android.content.SharedPreferences prefs=getPreferences(MODE_PRIVATE);
         try{
-            if("autonomia".equals(id)&&requested){
+            if(("autonomia".equals(id)||"ultra".equals(id))&&requested){
                 if(!prefs.contains("original_sync"))prefs.edit().putBoolean("original_sync",android.content.ContentResolver.getMasterSyncAutomatically()).apply();
                 android.content.ContentResolver.setMasterSyncAutomatically(false);
                 return android.content.ContentResolver.getMasterSyncAutomatically()?tr("Sincronización: no se pudo pausar","Sync: could not pause"):tr("Sincronización automática: pausada","Auto-sync: paused");
@@ -106,9 +242,10 @@ public final class MainActivity extends Activity {
     }
     private void executeProfile(String id,boolean display,boolean sync){
         String displayResult=displayActions(id,display),syncResult=syncActions(id,sync);
+        String animationResult="equilibrio".equals(id)?ultraAnimations(true):null;
         profile=id;storeProfile();
         base("profileResult",profileName(),tr("Resultado de las acciones","Action results"));
-        LinearLayout settings=card();text(settings,displayResult,15,INK,true);space(settings,8);text(settings,syncResult,14,MUTED,false);
+        LinearLayout settings=card();text(settings,displayResult,15,INK,true);space(settings,8);text(settings,syncResult,14,MUTED,false);if(animationResult!=null){space(settings,8);text(settings,animationResult,14,MUTED,false);}
         if(!"rendimiento".equals(id)){button(body,tr("Volver a perfiles","Back to profiles"),()->goBack());return;}
         final long before=availableRam();final int gen=generation;final TextView waiting=text(body,tr("Ejecutando limpieza…","Running cleanup…"),15,ACCENT,true);
         new Thread(()->{int requests=0;long removed=0;try{requests=OptimizerWidget.requestCleanup(this);}catch(Exception ignored){}
@@ -158,6 +295,8 @@ public final class MainActivity extends Activity {
             case "language":return ()->languageSettings();
             case "widget":return ()->widgetSettings();
             case "profiles":return ()->profiles();
+            case "ultra":return ()->ultraScreen();
+            case "ultraAdb":return ()->ultraAdb();
             case "guide":return ()->guide();
             case "specs":return ()->specs();
             case "spec_detail":{final String key=lastDetail;return ()->specDetail(key);}
@@ -783,7 +922,7 @@ public final class MainActivity extends Activity {
         
         actionTile(p,"maintenance",tr("Perfiles de optimización","Optimization profiles"),profileName(),()->profiles());
         actionTile(p,"system",tr("Guía de optimización","Optimization guide"),tr("Recomendaciones y ajustes","Recommendations and settings"),()->guide());
-        text(body,"J2 Core Optimizer v1.5 Beta 12",13,MUTED,true);
+        text(body,"J2 Core Optimizer v1.5 Beta 13",13,MUTED,true);
         text(body,tr("Desarrollada con ChatGPT (GPT-6.2).","Developed with ChatGPT (GPT-6.2)."),12,MUTED,false);showFact("preferences");
     }
     private void maintenance(){
@@ -898,6 +1037,7 @@ public final class MainActivity extends Activity {
         
         LinearLayout profileCard=card();actionTile(profileCard,"preferences",tr("Perfiles de optimización","Optimization profiles"),profileName(),()->profiles());
         LinearLayout shortcuts=card();text(shortcuts,tr("Accesos rápidos","Quick actions"),16,INK,true);
+        actionTile(shortcuts,"maintenance","Ultra Performance",tr("Optimización selectiva","Selective optimization"),()->ultraScreen());
         actionTile(shortcuts,"maintenance",tr("Herramientas de limpieza","Cleaning tools"),tr("RAM, archivos y caché","RAM, files and cache"),()->maintenance());
         actionTile(shortcuts,"specs",tr("Actualizar diagnóstico","Refresh diagnostics"),tr("Consultar los valores actuales","Read current values"),()->home());
         text(body,tr("Lecturas instantáneas. Android puede recuperar memoria en caché.","Snapshot readings. Android can reclaim cached memory."),12,MUTED,false);
