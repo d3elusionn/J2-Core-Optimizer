@@ -2,6 +2,8 @@
 
 Lightweight maintenance and diagnostics for the Samsung Galaxy J2 Core. Developed with ChatGPT (GPT-6.2 by OpenAI).
 
+**[Changelog / Historial de cambios](CHANGELOG.md)** · **[Releases / Descargas](https://github.com/d3elusionn/J2-Core-Optimizer/releases)**
+
 ## v1.3 Beta 1
 
 - Native home-screen widget: used RAM, percentage, refresh and RAM management.
