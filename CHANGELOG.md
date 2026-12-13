@@ -3,6 +3,30 @@
 All notable changes are documented here in reverse chronological order.
 Todos los cambios relevantes se documentan aquí, de la versión más reciente a la más antigua.
 
+## v1.5-beta.5 — 2026-12-12
+
+### English
+
+**Added**
+- Battery health percentage, original and estimated maximum capacity in mAh, remaining charge, estimation method and confidence.
+- Driver readings, preliminary charge-counter estimate and median of up to 12 manually recorded charging sessions.
+- Model-specific typical capacity lookup and manual override.
+- Start/finish/cancel charging measurement and clear local measurement history.
+
+**Limitations**
+- Charge counter and driver data depend on device support. Session measurements require at least 20 percentage points of uninterrupted charging and 10 minutes, confirmed by the user. No background monitoring or new permissions. Estimates are not factory-calibrated. Physical tests pending.
+
+### Español
+
+**Añadido**
+- Porcentaje de salud de batería, capacidad original y máxima estimada en mAh, carga restante, método y confianza.
+- Lecturas del controlador, estimación preliminar con contador de carga y mediana de hasta 12 sesiones registradas manualmente.
+- Capacidad típica de modelos conocidos y opción de editarla manualmente.
+- Iniciar/finalizar/cancelar mediciones y borrar historial local.
+
+**Limitaciones**
+- Los datos dependen del dispositivo. Las sesiones requieren al menos 20 puntos porcentuales de carga continua y 10 minutos, confirmados por el usuario. Sin monitorización en segundo plano ni nuevos permisos. Estimaciones no calibradas de fábrica. Pruebas físicas pendientes.
+
 ## v1.5-beta.4 — 2026-12-12
 
 ### English
