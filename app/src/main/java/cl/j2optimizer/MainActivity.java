@@ -417,9 +417,40 @@ public final class MainActivity extends Activity {
             dialog.setOnShowListener(d->dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{try{int value=Integer.parseInt(input.getText().toString());if(value<300||value>30000)throw new NumberFormatException();est.setDesign(value);dialog.dismiss();specDetail("battery");}catch(Exception e){input.setError(tr("Introduce entre 300 y 30000 mAh","Enter 300–30000 mAh"));}}));dialog.show();
         });
         space(panel,12);text(panel,tr("Medición por sesiones","Session measurement"),18,INK,true);
-        text(panel,tr("Conecta el cargador y empieza por debajo de 80%. Vuelve al subir al menos 20 puntos, sin desconectar el cargador, para terminar. No hace falta descargar hasta 0%. Las mediciones se guardan en el teléfono. No se monitoriza en segundo plano.","Connect the charger and start at or below 80%. Return after at least 20 percentage points of uninterrupted charging to finish. No need to discharge to 0%. Measurements stay on the phone. No background monitoring."),13,MUTED,false);
+        LinearLayout instructions=new LinearLayout(this);instructions.setOrientation(LinearLayout.VERTICAL);instructions.setPadding(dp(12),dp(12),dp(12),dp(12));instructions.setBackground(surface(blendColor(PANEL,ACCENT,7),16));panel.addView(instructions,new LinearLayout.LayoutParams(-1,-2));
+        text(instructions,tr("Cómo medir la salud","How to measure health"),16,INK,true);space(instructions,8);
+        String[] steps={
+            tr("Comprueba la capacidad original de tu batería en mAh. Corrígela si no coincide.","Check your battery's original capacity in mAh. Edit it if incorrect."),
+            tr("Conecta el cargador con un nivel de carga de 80% o menos.","Connect the charger at a charge level of 80% or below."),
+            tr("Pulsa Iniciar medición. Puedes salir de la aplicación.","Tap Start measurement. You may leave the app."),
+            tr("Carga al menos 20 puntos porcentuales (por ejemplo, de 35% a 55%) durante un mínimo de 10 minutos. No desconectes el cargador.","Charge at least 20 percentage points (for example, 35% to 55%) over at least 10 minutes. Keep the charger connected."),
+            tr("Regresa a este apartado, actualiza la lectura y pulsa Finalizar medición. Confirma que la carga no se interrumpió.","Return here, refresh the reading and tap Finish measurement. Confirm uninterrupted charging."),
+            tr("Repite en otras cargas normales. La mediana de las sesiones ayuda a reducir la variabilidad.","Repeat during other normal charging sessions. The session median helps reduce variability.")
+        };
+        for(int n=0;n<steps.length;n++){text(instructions,(n+1)+". "+steps[n],13,INK,false);space(instructions,7);}
+        text(instructions,tr("No es necesario descargar al 0% ni cargar al 100%. No se recopilan datos en segundo plano.","No need to discharge to 0% or charge to 100%. No background data collection."),12,MUTED,false);
+        space(panel,10);
+        if(!sample.valid())text(panel,tr("Contador de carga: no disponible. Las sesiones requieren este sensor.","Charge counter: unavailable. Sessions require this sensor."),14,INK,true);
+        else text(panel,tr("Contador de carga: disponible","Charge counter: available"),14,ACCENT,true);
+        text(panel,sample.plugged?tr("Cargador conectado","Charger connected"):tr("Cargador desconectado","Charger disconnected"),13,MUTED,false);
+        button(panel,tr("Actualizar lectura","Refresh reading"),()->specDetail("battery"));
         if(est.hasStart()){
-            BatteryEstimate.Sample start=est.start();text(panel,String.format(Locale.getDefault(),tr("Inicio: %.0f%% · Actual: %.0f%%","Start: %.0f%% · Current: %.0f%%"),start.percent,sample.percent),15,ACCENT,true);
+            BatteryEstimate.Sample start=est.start();
+            double gained=Math.max(0,sample.percent-start.percent);
+            long elapsed=Math.max(0,(sample.time-start.time)/60000L);
+            boolean ready=sample.valid()&&sample.plugged&&gained>=20&&elapsed>=10&&sample.time-start.time<=86400000L&&BatteryEstimate.session(start,sample,design)>0;
+            text(panel,String.format(Locale.getDefault(),tr("Inicio: %.0f%% · Actual: %.0f%%","Start: %.0f%% · Current: %.0f%%"),start.percent,sample.percent),15,ACCENT,true);
+            text(panel,String.format(Locale.getDefault(),tr("Carga ganada: %.0f / 20 puntos","Charge gained: %.0f / 20 points"),gained),13,INK,false);
+            ProgressBar progress=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);progress.setMax(20);progress.setProgress((int)Math.min(20,gained));progress.setProgressTintList(android.content.res.ColorStateList.valueOf(ACCENT));panel.addView(progress,new LinearLayout.LayoutParams(-1,dp(8)));
+            text(panel,tr("Tiempo transcurrido: ","Elapsed time: ")+elapsed+tr(" min · mínimo 10 min"," min · minimum 10 min"),13,MUTED,false);
+            String status;
+            if(sample.time-start.time>86400000L||sample.time<start.time)status=tr("Sesión vencida o reloj modificado. Cancela e inicia otra.","Session expired or clock changed. Cancel and start again.");
+            else if(!sample.plugged)status=tr("Cargador desconectado. Si interrumpiste la carga, cancela y vuelve a empezar.","Charger disconnected. If charging was interrupted, cancel and restart.");
+            else if(!sample.valid())status=tr("No hay una lectura válida del contador.","No valid charge-counter reading.");
+            else if(gained<20||elapsed<10)status=tr("Todavía faltan puntos de carga o tiempo.","More charge or time is needed.");
+            else if(!ready)status=tr("La lectura no es consistente. Cancela e intenta en otra sesión.","The reading is inconsistent. Cancel and try another session.");
+            else status=tr("Lista para finalizar. Mantén conectado el cargador.","Ready to finish. Keep the charger connected.");
+            text(panel,status,14,ready?ACCENT:INK,true);
             primary(panel,tr("Finalizar medición","Finish measurement"),()->new AlertDialog.Builder(this).setTitle(tr("¿Carga sin interrupciones?","Uninterrupted charging?")).setMessage(tr("Confirma que no desconectaste el cargador desde el inicio.","Confirm the charger stayed connected since the start.")).setNegativeButton(tr("Cancelar","Cancel"),null).setPositiveButton(tr("Confirmar","Confirm"),(d,w)->{double result=est.finish(est.sample());if(result>0){toast(tr("Medición guardada.","Measurement saved."));specDetail("battery");}else toast(tr("Medición no válida: revisa la carga, el tiempo y los datos disponibles.","Invalid reading: check charge increase, elapsed time and available data."));}).show());
             button(panel,tr("Cancelar medición","Cancel measurement"),()->{est.cancel();specDetail("battery");});
         }else primary(panel,tr("Iniciar medición","Start measurement"),()->{if(est.begin(est.sample()))specDetail("battery");else toast(tr("Conecta el cargador con carga de 80% o menos y contador de carga disponible.","Connect the charger at 80% or below with a supported charge counter."));});
@@ -508,7 +539,7 @@ public final class MainActivity extends Activity {
         
         actionTile(p,"maintenance",tr("Perfiles de optimización","Optimization profiles"),profileName(),()->profiles());
         actionTile(p,"system",tr("Guía de optimización","Optimization guide"),tr("Recomendaciones y ajustes","Recommendations and settings"),()->guide());
-        text(body,"J2 Core Optimizer v1.5 Beta 5",13,MUTED,true);
+        text(body,"J2 Core Optimizer v1.5 Beta 6",13,MUTED,true);
         text(body,tr("Desarrollada con ChatGPT (GPT-6.2).","Developed with ChatGPT (GPT-6.2)."),12,MUTED,false);
     }
     private void maintenance(){
