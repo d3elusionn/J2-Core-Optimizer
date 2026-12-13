@@ -3,6 +3,26 @@
 All notable changes are documented here in reverse chronological order.
 Todos los cambios relevantes se documentan aquí, de la versión más reciente a la más antigua.
 
+## v1.5-beta.8 — 2026-12-12
+
+### English
+
+**Added**
+- Device camera specifications for front, rear and additional exposed cameras: reported sensor and JPEG resolution, aperture, focal length, flash, focus and maximum video output size.
+- Expanded contextual fact library to 67 bilingual facts, with a separate collection for each supported section including cameras and maintenance.
+- No camera permission or image capture; unavailable metadata is explicitly labeled.
+
+### Español
+
+**Añadido**
+- Especificaciones de cámaras frontales, traseras y adicionales expuestas por Android: resolución del sensor y JPEG, apertura, distancia focal, flash, enfoque y tamaño máximo de salida de video.
+- Biblioteca de 67 datos curiosos bilingües, separados por apartado, incluidos cámaras y mantenimiento.
+- Sin permiso de cámara ni captura de imágenes; se indica cuando un dato no está disponible.
+
+**Limitations / Limitaciones**
+- Some cameras and metadata may be hidden by the manufacturer. Video output size does not guarantee recording modes. Physical tests pending.
+- El fabricante puede ocultar cámaras y metadatos. El tamaño de salida de video no garantiza los modos de grabación. Pruebas físicas pendientes.
+
 ## v1.5-beta.7 — 2026-12-12
 
 ### English
