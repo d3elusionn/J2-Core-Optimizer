@@ -36,7 +36,16 @@ On Android 14+, RAM management opens system options rather than closing other ap
 
 En Android 14 o superior, la gestión de RAM abre opciones del sistema en lugar de cerrar otras apps automáticamente. En versiones anteriores Android puede ignorar solicitudes de cierre de procesos. Las lecturas de hardware, los widgets y el acceso a archivos dependen del sistema y fabricante.
 
-## v1.5 Beta 3
+## v1.5 Beta 4
+
+- Minimal adaptive launcher icon, with a rounded fallback. Widget keeps transparent layout and updates silently without popup messages or inline cleanup text.
+- Back navigation returns to the preceding screen, including nested cleaning and hardware screens. Returning to a file scan refreshes its results.
+- Battery condition from Android and optional estimated capacity health from readable driver full/design capacity values; unavailable otherwise. The condition "Good" is not a wear percentage.
+- Profiles execute actions directly and report actual display settings and sync state. Performance requests RAM cleanup, clears own cache, restores previously paused sync and can restore brightness/adjust screen timeout to 60 s. Battery life can limit brightness and timeout and optionally pause auto-sync (may delay messages/email/contact updates). Balanced restores saved changes. Screen settings require special user authorization; denied settings are reported rather than assumed successful.
+- J2 Core now also includes light/dark themes and all three profiles.
+- No automatic CPU overclock or forced system battery saver. RAM cleanup depends on Android. The new beta has not been physically tested.
+
+## v1.5 Beta 3 (retained features)
 
 - Minimal line icons and transparent, icon-first widget; RAM-only summary. The action button has a translucent background for readability.
 - Select all / clear all for app lists, widget target selection and visible deletable files. File deletion still requires confirmation.
