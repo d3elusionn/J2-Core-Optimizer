@@ -36,10 +36,18 @@ On Android 14+, RAM management opens system options rather than closing other ap
 
 En Android 14 o superior, la gestión de RAM abre opciones del sistema en lugar de cerrar otras apps automáticamente. En versiones anteriores Android puede ignorar solicitudes de cierre de procesos. Las lecturas de hardware, los widgets y el acceso a archivos dependen del sistema y fabricante.
 
-## v1.5 Beta 9
+## v1.5 Beta 10
+
+- Universal device-specific facts, generated on-device from the hardware and software exposed by Android, regardless of brand or model. No model-specific fact lists.
+- Each supported section prioritizes a randomly selected fact based on detected specifications. General facts are used only when no different device-specific fact is available.
+- Camera facts use the actual reported JPEG output size, aperture and video output size when available.
+- The displayed device name is based on Android manufacturer/model fields. Unavailable information is not guessed. No additional permissions, identifiers, network requests or dependencies.
+- Existing processor-name mappings and battery design-capacity references remain separate from the fact generator.
+
+## v1.5 Beta 9 (historical; superseded by Beta 10)
 
 - Personalized Did you know? facts derived locally from model, processor, available CPU cores, Android ABI, system-accessible RAM, data partition, battery readings, display mode, camera features and Android version where available.
-- Verified model-specific facts for Galaxy J2 Core and Galaxy A11. Other models use detected hardware and relevant general facts rather than guessed specifications.
+- Historical implementation: hardware detection supported all models, but two models also had manually written examples. Beta 10 removes this distinction.
 - The first fact on a supported section prefers a device-specific fact; subsequent visits randomly mix personalized and contextual general facts without immediate repeats during the activity lifetime.
 - No device identifiers, personal information, network requests or additional permissions are needed for this feature.
 - Fixed API 23 compatibility of camera list sorting (Galaxy Optimizer).
