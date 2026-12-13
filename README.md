@@ -1,10 +1,29 @@
 # J2 Core Optimizer
 
-Lightweight maintenance and diagnostics for the Samsung Galaxy J2 Core. Developed with ChatGPT (GPT-6.2 by OpenAI).
+Lightweight maintenance and diagnostics designed for the Samsung Galaxy J2 Core (SM-J260 series), with Android 8.1 or newer. Developed with ChatGPT (GPT-6.2 by OpenAI).
+
+Herramienta ligera de mantenimiento y diagnóstico diseñada para Samsung Galaxy J2 Core (serie SM-J260), con Android 8.1 o superior.
 
 **[Changelog / Historial de cambios](CHANGELOG.md)** · **[Releases / Descargas](https://github.com/d3elusionn/J2-Core-Optimizer/releases)**
 
-## v1.3 Beta 1
+## Supported devices / Dispositivos compatibles
+
+| Device / Dispositivo | OS / Sistema | Validation / Validación |
+| --- | --- | --- |
+| Samsung Galaxy J2 Core (SM-J260 series) | Android 8.1 Go or newer | Initial v1.0 tested by project user; latest beta pending / v1.0 probada por el usuario del proyecto; última beta pendiente |
+| Other Android devices | Android 8.1+ | Potential, not the primary target / Potencial, no son el objetivo principal |
+
+Minimum Android version is 8.1 (API 27). The Galaxy J2 Core is the primary design target; other devices may install the APK but have not been validated. For Galaxy J2 Prime, A02, A11 and broader device support, see [Galaxy Optimizer](https://github.com/d3elusionn/Galaxy-Optimizer).
+
+La versión mínima es Android 8.1 (API 27). El Galaxy J2 Core es el objetivo principal; otros equipos podrían instalar el APK, pero no están validados. Para J2 Prime, A02, A11 y otros modelos, utiliza [Galaxy Optimizer](https://github.com/d3elusionn/Galaxy-Optimizer).
+
+## v1.4 Beta 1
+
+- Eight selectable accent colors plus the original palette. The selected color is saved locally and applies to app controls and widget action/text. Widget progress tint follows the accent on Android 12+ and stays neutral on older versions.
+- Color selection uses readable light/dark variants where supported.
+- Expanded bilingual device compatibility information.
+
+## v1.3 Beta 1 (retained features)
 
 - Native home-screen widget: used RAM, percentage, refresh and RAM management.
 - Widget values are snapshots updated manually, on app entry and by Android approximately every 30 minutes. No persistent service or continuous polling.
@@ -35,6 +54,6 @@ The app supports Spanish and English. Access to usage statistics is voluntary an
 
 ## Download / Descargar
 
-Download the APK from [Releases](https://github.com/d3elusionn/J2-Core-Optimizer/releases). Beta builds are debug-signed; a different signing key may require uninstalling the earlier beta before installing a new one. Device testing of v1.3 is pending.
+Download the APK from [Releases](https://github.com/d3elusionn/J2-Core-Optimizer/releases). Beta builds are debug-signed; a different signing key may require uninstalling the earlier beta before installing a new one. Device testing of v1.4 is pending.
 
 [GitHub Actions](https://github.com/d3elusionn/J2-Core-Optimizer/actions) builds the APK and runs Android Lint.
