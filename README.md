@@ -36,7 +36,16 @@ On Android 14+, RAM management opens system options rather than closing other ap
 
 En Android 14 o superior, la gestión de RAM abre opciones del sistema en lugar de cerrar otras apps automáticamente. En versiones anteriores Android puede ignorar solicitudes de cierre de procesos. Las lecturas de hardware, los widgets y el acceso a archivos dependen del sistema y fabricante.
 
-## v1.5 Beta 8
+## v1.5 Beta 9
+
+- Personalized Did you know? facts derived locally from model, processor, available CPU cores, Android ABI, system-accessible RAM, data partition, battery readings, display mode, camera features and Android version where available.
+- Verified model-specific facts for Galaxy J2 Core and Galaxy A11. Other models use detected hardware and relevant general facts rather than guessed specifications.
+- The first fact on a supported section prefers a device-specific fact; subsequent visits randomly mix personalized and contextual general facts without immediate repeats during the activity lifetime.
+- No device identifiers, personal information, network requests or additional permissions are needed for this feature.
+- Fixed API 23 compatibility of camera list sorting (Galaxy Optimizer).
+- References: [Android Build](https://developer.android.com/reference/android/os/Build), [MemoryInfo](https://developer.android.com/reference/android/app/ActivityManager.MemoryInfo), [Galaxy J2 Core](https://news.samsung.com/global/samsung-unveils-the-galaxy-j2-core-an-introductory-smartphone-packed-with-performance), [Galaxy A11](https://news.samsung.com/cl/la-nueva-serie-galaxy-a-ya-esta-disponible-en-el-pais).
+
+## v1.5 Beta 8 (retained features)
 
 - Camera specifications in Device → Cameras: front, rear and any additional camera IDs exposed by Android; reported sensor resolution, maximum JPEG resolution, aperture, focal length, flash, focus and maximum video output size.
 - Camera2 metadata only: no camera opening, photo capture or CAMERA permission. Some manufacturers hide auxiliary cameras or metadata; output sizes are not guaranteed recording modes.
