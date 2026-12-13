@@ -29,11 +29,11 @@ jobs:
           gradle-version: '8.9'
       - run: gradle --no-daemon :app:assembleDebug :app:lintDebug
       - name: Prepare downloadable APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk J2-Core-Optimizer-v1.4-beta.2.apk
+        run: cp app/build/outputs/apk/debug/app-debug.apk J2-Core-Optimizer-v1.5-beta.1.apk
       - uses: actions/upload-artifact@v4
         with:
           name: J2-Core-Optimizer-APK
-          path: J2-Core-Optimizer-v1.4-beta.2.apk
+          path: J2-Core-Optimizer-v1.5-beta.1.apk
           if-no-files-found: error
   publish-beta:
     needs: build
@@ -46,20 +46,20 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: J2-Core-Optimizer-APK
-      - name: Publish v1.4 beta 2 without overwriting existing releases
+      - name: Publish v1.5 beta 1 without overwriting existing releases
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           BUILD_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          if gh release view v1.4-beta.2 --repo "$GH_REPO" >/dev/null 2>&1; then
-            echo "v1.4 beta 2 already exists. Leaving it unchanged."
+          if gh release view v1.5-beta.1 --repo "$GH_REPO" >/dev/null 2>&1; then
+            echo "v1.5 beta 1 already exists. Leaving it unchanged."
             exit 0
           fi
-          awk -v tag="v1.4-beta.2" '$1=="##" {active=($2==tag)} active {print}' CHANGELOG.md > release-notes.md
+          awk -v tag="v1.5-beta.1" '$1=="##" {active=($2==tag)} active {print}' CHANGELOG.md > release-notes.md
           printf '\n## Notes / Notas\n\nDebug-signed test build; physical-device testing is pending. A different signing key may require uninstalling the previous beta. / Versión de prueba con firma de desarrollo; pendiente de pruebas físicas. Si cambia la firma, puede ser necesario desinstalar la beta anterior.\n\nFull history / Historial completo: https://github.com/%s/blob/main/CHANGELOG.md\n' "$GH_REPO" >> release-notes.md
-          gh release create v1.4-beta.2 "J2-Core-Optimizer-v1.4-beta.2.apk" \
+          gh release create v1.5-beta.1 "J2-Core-Optimizer-v1.5-beta.1.apk" \
             --repo "$GH_REPO" --target "$BUILD_SHA" --prerelease \
-            --title "v1.4 Beta 2" \
+            --title "v1.5 Beta 1" \
             --notes-file release-notes.md
