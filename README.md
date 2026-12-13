@@ -36,6 +36,24 @@ On Android 14+, RAM management opens system options rather than closing other ap
 
 En Android 14 o superior, la gestión de RAM abre opciones del sistema en lugar de cerrar otras apps automáticamente. En versiones anteriores Android puede ignorar solicitudes de cierre de procesos. Las lecturas de hardware, los widgets y el acceso a archivos dependen del sistema y fabricante.
 
+## v1.5 Beta 13
+
+- Ultra Performance: on-demand, explicitly selected background cleanup, optional sync pause, own-cache cleanup, and RAM/storage readings with before/after results. No apps selected by default.
+- Optional animation scaling to 0.5× using an ADB-granted permission, with original settings backed up before writes and restored through Balanced. Shorter transitions improve perceived responsiveness, not CPU throughput.
+- No Shizuku, AndroidX, additional dependencies or new persistent services. Android 8.1+ remains supported.
+- Advanced access is optional; use only with a trusted build. This is a broad protected-settings permission, not limited by Android to animation scales. The app's implementation uses it only for the three animation settings. On a trusted computer with [Android Platform Tools](https://developer.android.com/tools/releases/platform-tools), enable USB debugging, connect and authorize the computer, then run:
+
+```sh
+adb shell pm grant cl.j2optimizer android.permission.WRITE_SECURE_SETTINGS
+```
+
+Restore via Balanced before clearing data, uninstalling or revoking the permission. To revoke:
+```sh
+adb shell pm revoke cl.j2optimizer android.permission.WRITE_SECURE_SETTINGS
+```
+
+Disable USB debugging when finished. Manual animation adjustment remains available without granting access. Actual compatibility and improvements require physical testing. Privileged force-stop, automatic background restrictions, debloating, ART and resolution changes are not included in this beta.
+
 ## v1.5 Beta 12
 
 - Improved SoC detection using hardware and board identifiers; transparent model-reference fallback for verified J2 Core variants. No new advanced tools.
