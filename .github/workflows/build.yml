@@ -3,6 +3,10 @@ on:
   workflow_dispatch:
   push:
     branches: [main, master]
+    paths-ignore:
+      - 'README.md'
+      - 'CHANGELOG.md'
+      - '.github/workflows/sync-changelog.yml'
 permissions:
   contents: read
 concurrency:
@@ -38,6 +42,7 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: J2-Core-Optimizer-APK
@@ -52,7 +57,9 @@ jobs:
             echo "v1.3 beta already exists. Leaving it unchanged."
             exit 0
           fi
+          awk -v tag="v1.3-beta.1" '$1=="##" {active=($2==tag)} active {print}' CHANGELOG.md > release-notes.md
+          printf '\n## Notes / Notas\n\nDebug-signed test build; physical-device testing is pending. A different signing key may require uninstalling the previous beta. / Versión de prueba con firma de desarrollo; pendiente de pruebas físicas. Si cambia la firma, puede ser necesario desinstalar la beta anterior.\n\nFull history / Historial completo: https://github.com/%s/blob/main/CHANGELOG.md\n' "$GH_REPO" >> release-notes.md
           gh release create v1.3-beta.1 "J2-Core-Optimizer-v1.3-beta.1.apk" \
             --repo "$GH_REPO" --target "$BUILD_SHA" --prerelease \
             --title "v1.3 Beta 1" \
-            --notes "New beta: native home-screen widget with RAM and opt-in cleanup, interactive hardware summary cards, English and Spanish. Android 8.1 or newer. On Android 14+ the RAM button opens management. Debug-signed; uninstall the old beta if Android reports a signature conflict. Device testing is pending."
+            --notes-file release-notes.md
