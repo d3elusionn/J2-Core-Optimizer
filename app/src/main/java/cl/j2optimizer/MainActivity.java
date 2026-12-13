@@ -32,8 +32,97 @@ import java.io.File;
 import java.util.*;
 
 public final class MainActivity extends Activity {
-    private final int BG=0xff111b1a, PANEL=0xff202e2c, INK=0xffedf7f3, MUTED=0xffb0c4bd;
-    private int ACCENT=0xff78ddc1;
+    private int BG, PANEL, INK, MUTED, ACCENT;
+    private String theme="oscuro";
+    private void palette(){boolean light="claro".equals(theme);BG=light?0xfff3f7f5:0xff111b1a;PANEL=light?0xffffffff:0xff202e2c;INK=light?0xff192a25:0xffedf7f3;MUTED=light?0xff486057:0xffb0c4bd;ACCENT=OptimizerWidget.accent(this,light);getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);getWindow().getDecorView().setSystemUiVisibility(light?View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR:0);}
+
+    private String profile="equilibrio";
+    private String pendingProfile;
+    private boolean pendingSync;
+    private String profileName(){return "rendimiento".equals(profile)?tr("Rendimiento","Performance"):"autonomia".equals(profile)?tr("Autonomía","Battery life"):tr("Equilibrio","Balanced");}
+    private void storeProfile(){getPreferences(MODE_PRIVATE).edit().putString("profile",profile).apply();}
+    private void profiles(){
+        base("profiles",tr("Perfiles","Profiles"),tr("Selecciona un perfil y comprueba qué cambios aplica.","Choose a profile and see what actually changes."));
+        final CheckBox display=new CheckBox(this);display.setText(tr("Aplicar ajustes de pantalla (requiere permiso)","Apply display settings (permission required)"));display.setChecked(true);display.setTextColor(INK);display.setButtonTintList(android.content.res.ColorStateList.valueOf(ACCENT));body.addView(display);
+        final CheckBox sync=new CheckBox(this);sync.setText(tr("Autonomía: pausar sincronización automática (puede retrasar correo y contactos)","Battery life: pause auto-sync (may delay email and contacts)"));sync.setTextColor(INK);sync.setButtonTintList(android.content.res.ColorStateList.valueOf(ACCENT));body.addView(sync);space(body,10);
+        LinearLayout p=card();text(p,tr("Rendimiento","Performance"),20,INK,true);
+        text(p,tr("Solicita liberar RAM, limpia caché propia y, si autorizas, ajusta el tiempo de pantalla a 60 s. Restaura la sincronización pausada por Autonomía.","Requests RAM cleanup, clears own cache and, if authorized, sets a 60 s screen timeout. Restores sync paused by Battery life."),14,MUTED,false);
+        primary(p,tr("Aplicar rendimiento","Apply performance"),()->beginProfile("rendimiento",display.isChecked(),false));
+        actionTile(p,"display",tr("Animaciones","Animations"),tr("Ajustes manuales de Android","Manual Android settings"),()->open(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS,Settings.ACTION_SETTINGS));
+        p=card();text(p,tr("Equilibrio","Balanced"),20,INK,true);
+        text(p,tr("Restaura los ajustes de pantalla y sincronización que modificó el optimizador.","Restores display and sync settings changed by the optimizer."),14,MUTED,false);
+        primary(p,tr("Aplicar equilibrio","Apply balanced"),()->beginProfile("equilibrio",true,false));
+        p=card();text(p,tr("Autonomía","Battery life"),20,INK,true);
+        text(p,tr("Brillo máximo 35%, pantalla hasta 30 s y sincronización opcional. No cambia CPU ni activa el ahorro de Android sin intervención.","Brightness at most 35%, screen timeout at most 30 s and optional sync pause. Does not change CPU clocks or enable Android battery saver automatically."),14,MUTED,false);
+        primary(p,tr("Aplicar autonomía","Apply battery life"),()->beginProfile("autonomia",display.isChecked(),sync.isChecked()));
+        actionTile(p,"battery",tr("Ahorro de batería","Battery saver"),tr("Ajustes del sistema","System settings"),()->open(Settings.ACTION_BATTERY_SAVER_SETTINGS,Settings.ACTION_SETTINGS));
+        text(body,tr("Último perfil seleccionado: ","Last selected profile: ")+profileName(),14,ACCENT,true);
+    }
+    private void beginProfile(String id,boolean display,boolean sync){
+        boolean need=display&&(!"equilibrio".equals(id)||getPreferences(MODE_PRIVATE).contains("original_brightness"));
+        if(need&&!Settings.System.canWrite(this)){
+            new AlertDialog.Builder(this).setTitle(tr("Permiso de ajustes","Settings permission")).setMessage(tr("Autoriza modificar ajustes de Android. Al volver, se aplicará el perfil seleccionado. Si no autorizas, se ejecutarán solo las acciones permitidas.","Allow modifying Android settings. The selected profile will run on return. If denied, only permitted actions will run.")).setNegativeButton(tr("Sin permiso","Without permission"),(d,w)->executeProfile(id,false,sync)).setPositiveButton(tr("Autorizar","Allow"),(d,w)->{
+                pendingProfile=id;pendingSync=sync;try{startActivityForResult(new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS,Uri.parse("package:"+getPackageName())),303);}catch(Exception e){pendingProfile=null;executeProfile(id,false,sync);}
+            }).show();return;
+        }
+        executeProfile(id,display,sync);
+    }
+    private String displayActions(String id,boolean requested){
+        android.content.SharedPreferences prefs=getPreferences(MODE_PRIVATE);boolean restore="equilibrio".equals(id);
+        if(restore&&!prefs.contains("original_brightness"))return tr("Pantalla: sin ajustes previos que restaurar","Display: nothing to restore");
+        if(!requested||!Settings.System.canWrite(this))return tr("Pantalla: sin cambios (sin autorización o desactivado)","Display: unchanged (not authorized or disabled)");
+        try{
+            int old=Settings.System.getInt(getContentResolver(),Settings.System.SCREEN_BRIGHTNESS,128),mode=Settings.System.getInt(getContentResolver(),Settings.System.SCREEN_BRIGHTNESS_MODE,0),timeout=Settings.System.getInt(getContentResolver(),Settings.System.SCREEN_OFF_TIMEOUT,30000);
+            if(!restore&&!prefs.contains("original_brightness"))prefs.edit().putInt("original_brightness",old).putInt("original_brightness_mode",mode).putInt("original_timeout",timeout).apply();
+            int target=restore?prefs.getInt("original_brightness",old):"autonomia".equals(id)?Math.min(old,89):prefs.getInt("original_brightness",old);
+            int targetMode=restore||"rendimiento".equals(id)?prefs.getInt("original_brightness_mode",mode):0;
+            int targetTimeout=restore?prefs.getInt("original_timeout",timeout):"autonomia".equals(id)?Math.min(timeout,30000):60000;
+            Settings.System.putInt(getContentResolver(),Settings.System.SCREEN_BRIGHTNESS_MODE,0);
+            Settings.System.putInt(getContentResolver(),Settings.System.SCREEN_BRIGHTNESS,target);
+            Settings.System.putInt(getContentResolver(),Settings.System.SCREEN_BRIGHTNESS_MODE,targetMode);
+            Settings.System.putInt(getContentResolver(),Settings.System.SCREEN_OFF_TIMEOUT,targetTimeout);
+            int actual=Settings.System.getInt(getContentResolver(),Settings.System.SCREEN_BRIGHTNESS,-1),actualMode=Settings.System.getInt(getContentResolver(),Settings.System.SCREEN_BRIGHTNESS_MODE,-1),actualTimeout=Settings.System.getInt(getContentResolver(),Settings.System.SCREEN_OFF_TIMEOUT,-1);
+            boolean ok=actualTimeout==targetTimeout&&actualMode==targetMode&&(targetMode==1||actual==target);
+            if(restore&&ok)prefs.edit().remove("original_brightness").remove("original_brightness_mode").remove("original_timeout").apply();
+            return (ok?tr("Pantalla: verificado","Display: verified"):tr("Pantalla: cambio parcial o rechazado","Display: partial or rejected"))+"\n"+tr("Brillo: ","Brightness: ")+(actualMode==1?tr("automático","automatic"):Math.round(actual*100f/255)+"%")+" · "+tr("Tiempo: ","Timeout: ")+(actualTimeout/1000)+" s";
+        }catch(Exception e){return tr("Pantalla: Android rechazó los cambios","Display: Android rejected changes");}
+    }
+    private String syncActions(String id,boolean requested){
+        android.content.SharedPreferences prefs=getPreferences(MODE_PRIVATE);
+        try{
+            if("autonomia".equals(id)&&requested){
+                if(!prefs.contains("original_sync"))prefs.edit().putBoolean("original_sync",android.content.ContentResolver.getMasterSyncAutomatically()).apply();
+                android.content.ContentResolver.setMasterSyncAutomatically(false);
+                return android.content.ContentResolver.getMasterSyncAutomatically()?tr("Sincronización: no se pudo pausar","Sync: could not pause"):tr("Sincronización automática: pausada","Auto-sync: paused");
+            }
+            if(prefs.contains("original_sync")&&!"autonomia".equals(id)){
+                boolean old=prefs.getBoolean("original_sync",true);android.content.ContentResolver.setMasterSyncAutomatically(old);
+                if(android.content.ContentResolver.getMasterSyncAutomatically()==old){prefs.edit().remove("original_sync").apply();return tr("Sincronización: restaurada","Sync: restored");}
+                return tr("Sincronización: no se pudo restaurar","Sync: could not restore");
+            }
+        }catch(Exception e){return tr("Sincronización: acceso no disponible","Sync: access unavailable");}
+        return tr("Sincronización: sin cambios","Sync: unchanged");
+    }
+    private void executeProfile(String id,boolean display,boolean sync){
+        String displayResult=displayActions(id,display),syncResult=syncActions(id,sync);
+        profile=id;storeProfile();
+        base("profileResult",profileName(),tr("Resultado de las acciones","Action results"));
+        LinearLayout settings=card();text(settings,displayResult,15,INK,true);space(settings,8);text(settings,syncResult,14,MUTED,false);
+        if(!"rendimiento".equals(id)){button(body,tr("Volver a perfiles","Back to profiles"),()->goBack());return;}
+        final long before=availableRam();final int gen=generation;final TextView waiting=text(body,tr("Ejecutando limpieza…","Running cleanup…"),15,ACCENT,true);
+        new Thread(()->{int requests=0;long removed=0;try{requests=OptimizerWidget.requestCleanup(this);}catch(Exception ignored){}
+            File[] entries=getCacheDir().listFiles();if(entries!=null)for(File entry:entries){try{removed+=clearOwnCacheFile(entry,getCacheDir());}catch(Exception ignored){}}
+            try{Thread.sleep(1000);}catch(InterruptedException e){Thread.currentThread().interrupt();}
+            final long deleted=removed,after=availableRam();final int sent=requests;
+            runOnUiThread(()->{if(gen!=generation||isFinishing())return;waiting.setVisibility(View.GONE);LinearLayout p=card();text(p,tr("RAM disponible: ","Available RAM: ")+bytes(before)+" → "+bytes(after),17,INK,true);text(p,tr("Variación: ","Change: ")+delta(before,after),21,ACCENT,true);text(p,tr("Solicitudes: ","Requests: ")+sent,14,INK,false);text(p,tr("Caché propia eliminada: ","Own cache deleted: ")+bytes(deleted),14,INK,false);text(p,Build.VERSION.SDK_INT>=34?tr("Android restringe el cierre de otras apps.","Android restricts closing other apps."):tr("Android decide qué procesos cierra. No se garantiza mejorar la velocidad.","Android decides which processes close. No speed gain is guaranteed."),13,MUTED,false);button(body,tr("Volver a perfiles","Back to profiles"),()->goBack());OptimizerWidget.refresh(this);});
+        }).start();
+    }
+    private long clearOwnCacheFile(File entry,File root)throws java.io.IOException{
+        if(!entry.getCanonicalPath().startsWith(root.getCanonicalPath()+File.separator))return 0;
+        if(entry.isDirectory()){long n=0;File[] children=entry.listFiles();if(children!=null)for(File child:children)n+=clearOwnCacheFile(child,root);entry.delete();return n;}
+        long n=entry.length();return entry.delete()?n:0;
+    }
+
     private LinearLayout body;
     private String screen="home";
     private volatile int generation=0;
@@ -43,11 +132,43 @@ public final class MainActivity extends Activity {
     private static final int PICK_FOLDER=100;
     private static final long MB=1024L*1024;
     private int dp(float n){return Math.round(n*getResources().getDisplayMetrics().density);}
-    @Override public void onCreate(Bundle b){super.onCreate(b);language=getPreferences(MODE_PRIVATE).getString("language","system");ACCENT=OptimizerWidget.accent(this,false);if(!routeWidget(getIntent()))home();}
+    @Override public void onCreate(Bundle b){super.onCreate(b);language=getPreferences(MODE_PRIVATE).getString("language","system");theme=getPreferences(MODE_PRIVATE).getString("theme","oscuro");profile=getPreferences(MODE_PRIVATE).getString("profile","equilibrio");palette();if(!routeWidget(getIntent()))home();}
     @Override protected void onResume(){super.onResume();if("home".equals(screen))home();OptimizerWidget.refresh(this);}
     @Override protected void onDestroy(){generation++;super.onDestroy();}
-    @Override public void onBackPressed(){if("spec_detail".equals(screen))specs();else if(!"home".equals(screen))home();else super.onBackPressed();}
+    @Override public void onBackPressed(){goBack();}
     private GradientDrawable bg(int color,int radius){GradientDrawable g=new GradientDrawable();g.setColor(color);g.setCornerRadius(dp(radius));return g;}
+
+
+    private final ArrayDeque<Runnable> backStack=new ArrayDeque<>();
+    private boolean returning=false;
+    private String lastDetail="cpu";
+    private Uri lastScan;
+    private boolean lastScanMode;
+    private Runnable currentRoute(){
+        switch(screen){
+            case "home":return ()->home();
+            case "maintenance":return ()->maintenance();
+            case "clean":return ()->clean();
+            case "ram":return ()->ram();
+            case "apps":return ()->apps();
+            case "appCache":return ()->cacheReport();
+            case "preferences":return ()->preferences();
+            case "colors":return ()->colorSettings();
+            case "language":return ()->languageSettings();
+            case "widget":return ()->widgetSettings();
+            case "profiles":return ()->profiles();
+            case "guide":return ()->guide();
+            case "specs":return ()->specs();
+            case "spec_detail":{final String key=lastDetail;return ()->specDetail(key);}
+            case "files":{final Uri uri=lastScan;final boolean mode=lastScanMode;return ()->{cleanupScan=mode;if(uri!=null)scan(uri);else clean();};}
+            default:return null;
+        }
+    }
+    private void goBack(){
+        if(backStack.isEmpty()){if("home".equals(screen)){super.onBackPressed();return;}returning=true;try{home();}finally{returning=false;}return;}
+        Runnable route=backStack.removeLast();returning=true;try{route.run();}finally{returning=false;}
+    }
+    private void tabGo(Runnable action){backStack.clear();returning=true;try{action.run();}finally{returning=false;}}
 
     private boolean mainPage(String page){return "home".equals(page)||"maintenance".equals(page)||"specs".equals(page)||"preferences".equals(page);}
     private GradientDrawable surface(int color,int radius){
@@ -57,12 +178,12 @@ public final class MainActivity extends Activity {
         return new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(blendColor(color,INK,22)),surface(color,radius),null);
     }
     private void base(String page,String title,String subtitle){
-        generation++;screen=page;
+        if(!returning&&!screen.equals(page)){Runnable previous=currentRoute();if(previous!=null){if(backStack.size()>=20)backStack.removeFirst();backStack.addLast(previous);}}generation++;screen=page;
         LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(BG);root.setFitsSystemWindows(true);
         ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.setClipToPadding(false);scroll.setVerticalScrollBarEnabled(false);
         root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1f));
         body=new LinearLayout(this);body.setOrientation(LinearLayout.VERTICAL);body.setPadding(dp(16),dp(18),dp(16),dp(18));scroll.addView(body,new ScrollView.LayoutParams(-1,-2));
-        if(!mainPage(page)&&!"spec_detail".equals(page)){TextView back=text(body,tr("‹  Volver","‹  Back"),15,ACCENT,true);back.setMinHeight(dp(44));back.setGravity(android.view.Gravity.CENTER_VERTICAL);back.setOnClickListener(v->home());back.setFocusable(true);}
+        if(!mainPage(page)&&!"spec_detail".equals(page)){TextView back=text(body,tr("‹  Volver","‹  Back"),15,ACCENT,true);back.setMinHeight(dp(44));back.setGravity(android.view.Gravity.CENTER_VERTICAL);back.setOnClickListener(v->goBack());back.setFocusable(true);}
         TextView heading=text(body,title,28,INK,true);heading.setLetterSpacing(-0.025f);
         text(body,subtitle,13,MUTED,false);space(body,18);
         if(mainPage(page))nav(root);
@@ -116,7 +237,7 @@ public final class MainActivity extends Activity {
         LinearLayout tab=new LinearLayout(this);tab.setOrientation(LinearLayout.VERTICAL);tab.setGravity(android.view.Gravity.CENTER);tab.setPadding(dp(2),dp(5),dp(2),dp(5));tab.setBackground(touchSurface(active?blendColor(PANEL,ACCENT,15):PANEL,18));
         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,dp(62),1);p.setMargins(dp(2),0,dp(2),0);row.addView(tab,p);
         tab.addView(new Glyph(key,color),new LinearLayout.LayoutParams(dp(23),dp(23)));
-        TextView t=text(tab,label,11,color,active);t.setGravity(android.view.Gravity.CENTER);t.setMaxLines(1);tab.setContentDescription(label);tab.setFocusable(true);tab.setOnClickListener(v->action.run());
+        TextView t=text(tab,label,11,color,active);t.setGravity(android.view.Gravity.CENTER);t.setMaxLines(1);tab.setContentDescription(label);tab.setFocusable(true);tab.setOnClickListener(v->tabGo(action));
     }
     private void nav(LinearLayout root){
         LinearLayout row=new LinearLayout(this);row.setOrientation(LinearLayout.HORIZONTAL);row.setPadding(dp(8),dp(6),dp(8),dp(6));row.setBackgroundColor(PANEL);root.addView(row,new LinearLayout.LayoutParams(-1,-2));
@@ -151,14 +272,14 @@ public final class MainActivity extends Activity {
         String active=OptimizerWidget.colorKey(this);
         for(int i=0;i<OptimizerWidget.COLORS.length;i++){
             final String key=OptimizerWidget.COLORS[i];
-            final int shade=OptimizerWidget.previewAccent(key,false);
+            final int shade=OptimizerWidget.previewAccent(key,"claro".equals(theme));
             LinearLayout p=card();LinearLayout line=new LinearLayout(this);line.setOrientation(LinearLayout.HORIZONTAL);line.setGravity(android.view.Gravity.CENTER_VERTICAL);
             p.addView(line,new LinearLayout.LayoutParams(-1,-2));
             View swatch=new View(this);swatch.setBackground(bg(shade,18));line.addView(swatch,new LinearLayout.LayoutParams(dp(36),dp(36)));
             TextView label=text(line,names[i]+(active.equals(key)?tr(" · Activo"," · Active"):""),16,INK,true);
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1f);lp.leftMargin=dp(12);label.setLayoutParams(lp);
             p.setClickable(true);p.setFocusable(true);p.setContentDescription(names[i]+(active.equals(key)?tr(" · Activo"," · Active"):""));
-            p.setOnClickListener(v->{getPreferences(MODE_PRIVATE).edit().putString("accent",key).apply();ACCENT=OptimizerWidget.accent(this,false);OptimizerWidget.refresh(this);colorSettings();});
+            p.setOnClickListener(v->{getPreferences(MODE_PRIVATE).edit().putString("accent",key).apply();palette();OptimizerWidget.refresh(this);colorSettings();});
         }
     }
 
@@ -256,10 +377,33 @@ public final class MainActivity extends Activity {
         return true;
     }
     @Override protected void onNewIntent(Intent i){super.onNewIntent(i);setIntent(i);if(!routeWidget(i))home();}
+
+    private String batteryHealth(int health){
+        switch(health){
+            case BatteryManager.BATTERY_HEALTH_GOOD:return tr("Bueno","Good");
+            case BatteryManager.BATTERY_HEALTH_OVERHEAT:return tr("Sobrecalentamiento","Overheating");
+            case BatteryManager.BATTERY_HEALTH_DEAD:return tr("Batería agotada o dañada","Dead or damaged");
+            case BatteryManager.BATTERY_HEALTH_OVER_VOLTAGE:return tr("Sobretensión","Overvoltage");
+            case BatteryManager.BATTERY_HEALTH_UNSPECIFIED_FAILURE:return tr("Fallo detectado","Failure reported");
+            case BatteryManager.BATTERY_HEALTH_COLD:return tr("Temperatura baja","Cold");
+            default:return tr("No disponible","Unavailable");
+        }
+    }
+    private void batteryWear(LinearLayout panel){
+        long full=sysLong("/sys/class/power_supply/battery/charge_full"),design=sysLong("/sys/class/power_supply/battery/charge_full_design");
+        if(full>0&&design>0&&full/(double)design>=0.1&&full/(double)design<=1.5){
+            detail(panel,tr("Salud de capacidad estimada","Estimated capacity health"),String.format(Locale.getDefault(),"%.1f %%",100.0*full/design));
+            text(panel,tr("Relación entre capacidad de carga completa y de diseño reportadas por el controlador. No es una prueba de laboratorio.","Ratio of full-charge to design capacity reported by the driver. Not a lab test."),12,MUTED,false);
+        }else{
+            detail(panel,tr("Salud de capacidad (%)","Capacity health (%)"),null);
+            text(panel,tr("Android no expone las dos capacidades necesarias en este equipo. El estado Bueno no significa 100% de salud.","Android does not expose both required capacities on this device. Good condition does not mean 100% health."),12,MUTED,false);
+        }
+    }
+
     private void specDetail(String key){
         String title="cpu".equals(key)?"CPU / GPU":"ram".equals(key)?"RAM":"storage".equals(key)?tr("Almacenamiento","Storage"):"battery".equals(key)?tr("Batería","Battery"):"display".equals(key)?tr("Pantalla","Display"):tr("Sistema","System");
         base("spec_detail",title,tr("Información detallada del dispositivo.","Detailed device information."));
-        button(body,tr("‹  Mi dispositivo","‹  My device"),()->specs());
+        lastDetail=key;button(body,tr("‹  Volver","‹  Back"),()->goBack());
         switch(key){
             case "system": {
         LinearLayout system=card();text(system,tr("Sistema","System"),21,ACCENT,true);
@@ -297,9 +441,10 @@ public final class MainActivity extends Activity {
             case "battery": {
         LinearLayout battery=card();text(battery,tr("Batería","Battery"),21,ACCENT,true);
         Intent b=registerReceiver(null,new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
-        if(b!=null){int level=b.getIntExtra(BatteryManager.EXTRA_LEVEL,-1),scale=b.getIntExtra(BatteryManager.EXTRA_SCALE,-1),temp=b.getIntExtra(BatteryManager.EXTRA_TEMPERATURE,Integer.MIN_VALUE),volts=b.getIntExtra(BatteryManager.EXTRA_VOLTAGE,-1);detail(battery,tr("Carga","Charge"),level>=0&&scale>0?pct(level,scale)+" %":null);detail(battery,tr("Temperatura","Temperature"),temp==Integer.MIN_VALUE?null:String.format(Locale.US,"%.1f °C",temp/10.0));detail(battery,tr("Voltaje","Voltage"),volts>0?String.format(Locale.US,"%.2f V",volts/1000.0):null);
+        if(b!=null){detail(battery,tr("Estado de salud reportado","Reported battery health"),batteryHealth(b.getIntExtra(BatteryManager.EXTRA_HEALTH,BatteryManager.BATTERY_HEALTH_UNKNOWN)));int level=b.getIntExtra(BatteryManager.EXTRA_LEVEL,-1),scale=b.getIntExtra(BatteryManager.EXTRA_SCALE,-1),temp=b.getIntExtra(BatteryManager.EXTRA_TEMPERATURE,Integer.MIN_VALUE),volts=b.getIntExtra(BatteryManager.EXTRA_VOLTAGE,-1);detail(battery,tr("Carga","Charge"),level>=0&&scale>0?pct(level,scale)+" %":null);detail(battery,tr("Temperatura","Temperature"),temp==Integer.MIN_VALUE?null:String.format(Locale.US,"%.1f °C",temp/10.0));detail(battery,tr("Voltaje","Voltage"),volts>0?String.format(Locale.US,"%.2f V",volts/1000.0):null);
             if(Build.VERSION.SDK_INT>=34){int cycles=b.getIntExtra(BatteryManager.EXTRA_CYCLE_COUNT,-1);detail(battery,tr("Ciclos reportados","Reported cycles"),cycles>=0?String.valueOf(cycles):null);}
         }
+        batteryWear(battery);
         BatteryManager bm=(BatteryManager)getSystemService(BATTERY_SERVICE);
         int current=bm==null?Integer.MIN_VALUE:bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW);
         detail(battery,tr("Corriente instantánea (+ carga / − descarga)","Instant current (+ charging / − discharging)"),current==Integer.MIN_VALUE?null:String.format(Locale.US,"%.0f mA",current/1000.0));
@@ -326,14 +471,17 @@ public final class MainActivity extends Activity {
     private void preferences(){
         base("preferences",tr("Ajustes","Settings"),tr("Personaliza tu experiencia","Customize your experience"));
         LinearLayout p=card();text(p,tr("Apariencia","Appearance"),18,INK,true);
+        actionTile(p,"display",tr("Tema oscuro","Dark theme"),tr("Interfaz oscura","Dark interface"),()->{theme="oscuro";getPreferences(MODE_PRIVATE).edit().putString("theme",theme).apply();palette();preferences();});
+        actionTile(p,"display",tr("Tema claro","Light theme"),tr("Interfaz clara","Light interface"),()->{theme="claro";getPreferences(MODE_PRIVATE).edit().putString("theme",theme).apply();palette();preferences();});
         
         actionTile(p,"preferences",tr("Color de acento","Accent color"),tr("Personaliza los elementos destacados","Customize highlights"),()->colorSettings());
         actionTile(p,"system",tr("Idioma","Language"),tr("Español, English o sistema","Spanish, English or system"),()->languageSettings());
         p=card();text(p,tr("Herramientas","Tools"),18,INK,true);
         actionTile(p,"specs",tr("Widget de inicio","Home screen widget"),tr("Configura el acceso directo","Configure the shortcut"),()->widgetSettings());
         
+        actionTile(p,"maintenance",tr("Perfiles de optimización","Optimization profiles"),profileName(),()->profiles());
         actionTile(p,"system",tr("Guía de optimización","Optimization guide"),tr("Recomendaciones y ajustes","Recommendations and settings"),()->guide());
-        text(body,"J2 Core Optimizer v1.5 Beta 3",13,MUTED,true);
+        text(body,"J2 Core Optimizer v1.5 Beta 4",13,MUTED,true);
         text(body,tr("Desarrollada con ChatGPT (GPT-6.2).","Developed with ChatGPT (GPT-6.2)."),12,MUTED,false);
     }
     private void maintenance(){
@@ -350,7 +498,7 @@ public final class MainActivity extends Activity {
         base("ramResult",tr("Liberar RAM","Free RAM"),tr("Solicitando cierre de procesos secundarios. No es un cierre forzado.","Requesting background process cleanup, not force-stopping apps."));
         long before=availableRam();final int gen=generation;
         text(body,tr("RAM disponible antes: ","Available RAM before: ")+bytes(before),17,INK,true);
-        new Thread(()->{int requests=OptimizerWidget.requestCleanup(this);try{Thread.sleep(1000);}catch(InterruptedException e){Thread.currentThread().interrupt();}long after=availableRam();runOnUiThread(()->{if(gen!=generation||isFinishing())return;LinearLayout p=card();text(p,tr("RAM disponible después","Available RAM after"),15,MUTED,false);text(p,bytes(after),28,ACCENT,true);text(p,tr("Variación: ","Change: ")+delta(before,after),16,INK,true);text(p,requests+tr(" solicitudes enviadas"," requests sent"),14,MUTED,false);text(p,tr("Android decide qué procesos cierra. La variación puede ser nula o negativa.","Android decides which processes are closed. The change may be zero or negative."),13,MUTED,false);button(body,tr("Volver","Back"),()->maintenance());OptimizerWidget.refresh(this);});}).start();
+        new Thread(()->{int requests=OptimizerWidget.requestCleanup(this);try{Thread.sleep(1000);}catch(InterruptedException e){Thread.currentThread().interrupt();}long after=availableRam();runOnUiThread(()->{if(gen!=generation||isFinishing())return;LinearLayout p=card();text(p,tr("RAM disponible después","Available RAM after"),15,MUTED,false);text(p,bytes(after),28,ACCENT,true);text(p,tr("Variación: ","Change: ")+delta(before,after),16,INK,true);text(p,requests+tr(" solicitudes enviadas"," requests sent"),14,MUTED,false);text(p,tr("Android decide qué procesos cierra. La variación puede ser nula o negativa.","Android decides which processes are closed. The change may be zero or negative."),13,MUTED,false);button(body,tr("Volver","Back"),()->goBack());OptimizerWidget.refresh(this);});}).start();
     }
     private String rawSoc(){
         if(Build.VERSION.SDK_INT>=31&&Build.SOC_MODEL!=null&&!Build.SOC_MODEL.trim().isEmpty()&&!Build.UNKNOWN.equalsIgnoreCase(Build.SOC_MODEL))return Build.SOC_MODEL;
@@ -379,6 +527,7 @@ public final class MainActivity extends Activity {
         Intent battery=registerReceiver(null,new IntentFilter(Intent.ACTION_BATTERY_CHANGED));int level=battery==null?-1:battery.getIntExtra(BatteryManager.EXTRA_LEVEL,-1),scale=battery==null?-1:battery.getIntExtra(BatteryManager.EXTRA_SCALE,-1);
         summaryTile(row,tr("Batería","Battery"),level>=0&&scale>0?pct(level,scale)+"%":"—",tr("Carga actual","Current charge"),"battery",true);
         
+        LinearLayout profileCard=card();actionTile(profileCard,"preferences",tr("Perfiles de optimización","Optimization profiles"),profileName(),()->profiles());
         LinearLayout shortcuts=card();text(shortcuts,tr("Accesos rápidos","Quick actions"),16,INK,true);
         actionTile(shortcuts,"maintenance",tr("Herramientas de limpieza","Cleaning tools"),tr("RAM, archivos y caché","RAM, files and cache"),()->maintenance());
         actionTile(shortcuts,"specs",tr("Actualizar diagnóstico","Refresh diagnostics"),tr("Consultar los valores actuales","Read current values"),()->home());
@@ -423,7 +572,7 @@ public final class MainActivity extends Activity {
         final int requests=sent,gen=generation;
         text(body,tr("Solicitudes enviadas: ","Requests sent: ")+requests,15,INK,true);
         text(body,tr("Antes: ","Before: ")+bytes(before),18,INK,false);
-        new Handler(Looper.getMainLooper()).postDelayed(()->{if(gen!=generation||isFinishing())return;long after=availableRam();LinearLayout p=card();text(p,tr("Después: ","After: ")+bytes(after),22,ACCENT,true);text(p,tr("Variación observada: ","Observed change: ")+delta(before,after),18,INK,true);text(p,tr("La variación es una medición del sistema, no una cantidad atribuible con certeza a esta acción. Las aplicaciones pueden reiniciarse.","This is an observed system measurement, not a change that can be attributed solely to this action. Apps may restart."),13,MUTED,false);button(body,tr("Volver al inicio","Back to home"),()->home());OptimizerWidget.refresh(this);},1600);
+        new Handler(Looper.getMainLooper()).postDelayed(()->{if(gen!=generation||isFinishing())return;long after=availableRam();LinearLayout p=card();text(p,tr("Después: ","After: ")+bytes(after),22,ACCENT,true);text(p,tr("Variación observada: ","Observed change: ")+delta(before,after),18,INK,true);text(p,tr("La variación es una medición del sistema, no una cantidad atribuible con certeza a esta acción. Las aplicaciones pueden reiniciarse.","This is an observed system measurement, not a change that can be attributed solely to this action. Apps may restart."),13,MUTED,false);button(body,tr("Volver","Back"),()->goBack());OptimizerWidget.refresh(this);},1600);
     }
     private void clean(){
         base("clean",tr("Liberar espacio","Free storage"),tr("Revisa archivos y caché antes de borrar. No se eliminan fotos ni datos automáticamente.","Review files and cache before deleting. Photos and data are never deleted automatically."));
@@ -447,7 +596,7 @@ public final class MainActivity extends Activity {
         long before=availableDisk(),removed=0;
         File[] roots={getCacheDir(),getExternalCacheDir()};
         for(File root:roots){if(root==null)continue;File[] files=root.listFiles();if(files!=null)for(File file:files){try{removed+=clearCacheDirectory(root,file);}catch(Exception ignored){}}}
-        text(body,tr("Archivos eliminados: ","Deleted file size: ")+bytes(removed),22,ACCENT,true);text(body,tr("Espacio libre antes: ","Free space before: ")+bytes(before),15,INK,false);text(body,tr("Espacio libre después: ","Free space after: ")+bytes(availableDisk()),15,INK,false);button(body,tr("Más opciones de limpieza","More cleanup options"),()->clean());
+        text(body,tr("Archivos eliminados: ","Deleted file size: ")+bytes(removed),22,ACCENT,true);text(body,tr("Espacio libre antes: ","Free space before: ")+bytes(before),15,INK,false);text(body,tr("Espacio libre después: ","Free space after: ")+bytes(availableDisk()),15,INK,false);button(body,tr("Volver","Back"),()->goBack());
     }
     private boolean hasUsageAccess(){
         try{AppOpsManager ops=(AppOpsManager)getSystemService(APP_OPS_SERVICE);return ops.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS,Process.myUid(),getPackageName())==AppOpsManager.MODE_ALLOWED;}catch(Exception e){return false;}
@@ -507,9 +656,9 @@ public final class MainActivity extends Activity {
             runOnUiThread(()->{if(gen!=generation||isFinishing())return;body.removeViewAt(body.getChildCount()-1);text(body,rows.size()+tr(" aplicaciones de usuario o actualizadas"," user or updated apps"),13,MUTED,false);for(AppRow app:rows){button(body,app.name+" · "+bytes(app.size),()->{try{startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+app.pkg)));}catch(Exception e){toast(tr("No se pudieron abrir los ajustes.","Could not open settings."));}});}});
         }).start();}
     private void pick(){try{startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION),PICK_FOLDER);}catch(Exception e){toast(tr("No se encontró el selector de carpetas de Android.","Android folder picker not found."));}}
-    @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(request==PICK_FOLDER&&result==RESULT_OK&&data!=null&&data.getData()!=null){selectedTree=data.getData();scan(selectedTree);}}
+    @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(request==303){String id=pendingProfile;boolean sync=pendingSync;pendingProfile=null;if(id!=null)executeProfile(id,Settings.System.canWrite(this),sync);return;}if(request==PICK_FOLDER&&result==RESULT_OK&&data!=null&&data.getData()!=null){selectedTree=data.getData();scan(selectedTree);}}
     private static final class Doc{String id,name;long size;int flags;Doc(String i,String n,long s,int f){id=i;name=n;size=s;flags=f;}}
-    private void scan(Uri tree){base("files",cleanupScan?tr("APK y temporales","APKs and temporary files"):tr("Archivos grandes","Large files"),tr("Solo se revisa la carpeta que seleccionaste. Ningún archivo está marcado inicialmente.","Only the selected folder is scanned. No files are initially selected."));selectedDocs.clear();final boolean candidates=cleanupScan;text(body,candidates?tr("Buscando APK y posibles temporales…","Finding APKs and possible temporary files…"):tr("Analizando archivos de 5 MB o más…","Scanning files of 5 MB or larger…"),14,MUTED,false);final int gen=generation;
+    private void scan(Uri tree){base("files",cleanupScan?tr("APK y temporales","APKs and temporary files"):tr("Archivos grandes","Large files"),tr("Solo se revisa la carpeta que seleccionaste. Ningún archivo está marcado inicialmente.","Only the selected folder is scanned. No files are initially selected."));lastScan=tree;lastScanMode=cleanupScan;selectedDocs.clear();final boolean candidates=cleanupScan;text(body,candidates?tr("Buscando APK y posibles temporales…","Finding APKs and possible temporary files…"):tr("Analizando archivos de 5 MB o más…","Scanning files of 5 MB or larger…"),14,MUTED,false);final int gen=generation;
         new Thread(()->{ArrayList<Doc> found=new ArrayList<>();ArrayDeque<String> pending=new ArrayDeque<>();HashSet<String> seen=new HashSet<>();int visited=0;boolean partial=false;try{pending.add(DocumentsContract.getTreeDocumentId(tree));while(!pending.isEmpty()&&visited<3000){if(gen!=generation)return;String parent=pending.removeFirst();if(!seen.add(parent))continue;Uri children=DocumentsContract.buildChildDocumentsUriUsingTree(tree,parent);String[] columns={DocumentsContract.Document.COLUMN_DOCUMENT_ID,DocumentsContract.Document.COLUMN_DISPLAY_NAME,DocumentsContract.Document.COLUMN_MIME_TYPE,DocumentsContract.Document.COLUMN_SIZE,DocumentsContract.Document.COLUMN_FLAGS};try(Cursor cursor=getContentResolver().query(children,columns,null,null,null)){if(cursor==null){partial=true;continue;}while(cursor.moveToNext()){if(gen!=generation)return;if(visited>=3000){partial=true;break;}visited++;String id=cursor.getString(0),name=cursor.getString(1),mime=cursor.getString(2);if(id==null)continue;if(DocumentsContract.Document.MIME_TYPE_DIR.equals(mime)){pending.addLast(id);continue;}long size=cursor.isNull(3)?-1:cursor.getLong(3);if(size>=0&&(candidates?isCleanupCandidate(name):size>=5*MB))found.add(new Doc(id,name==null?tr("Archivo","File"):name,size,cursor.getInt(4)));}}catch(Exception ex){partial=true;}}if(!pending.isEmpty())partial=true;}catch(Exception e){partial=true;}found.sort((a,b)->Long.compare(b.size,a.size));final boolean incomplete=partial;final int count=visited;runOnUiThread(()->{if(gen!=generation||isFinishing())return;body.removeViewAt(body.getChildCount()-1);text(body,count+tr(" elementos revisados · "," items scanned · ")+found.size()+tr(" coincidencias"," matches"),14,INK,true);if(incomplete)text(body,tr("Revisión parcial: límite de 3000 elementos o acceso restringido.","Partial scan: 3,000-item limit or restricted access."),13,MUTED,false);if(found.isEmpty())text(body,tr("No se encontraron archivos que coincidan.","No matching files found."),14,MUTED,false);if(found.size()>100)text(body,tr("Se muestran los 100 archivos más grandes.","Showing the 100 largest files."),13,MUTED,false);if(candidates)text(body,tr("Los instaladores APK pueden ser respaldos útiles. Los temporales pueden estar en uso. Revisa antes de eliminar.","APK installers may be useful backups. Temporary files may be in use. Review before deleting."),14,MUTED,false);final TextView selected=text(body,tr("0 seleccionados","0 selected"),14,ACCENT,true);button(body,tr("Eliminar seleccionados","Delete selected"),()->bulkDelete(tree,found));final ArrayList<CheckBox> boxes=new ArrayList<>();selectionTools(body,boxes);for(int i=0;i<Math.min(100,found.size());i++){Doc doc=found.get(i);CheckBox cb=new CheckBox(this);boxes.add(cb);cb.setText(doc.name+" · "+bytes(doc.size));cb.setTextColor(INK);cb.setButtonTintList(android.content.res.ColorStateList.valueOf(ACCENT));cb.setEnabled((doc.flags&DocumentsContract.Document.FLAG_SUPPORTS_DELETE)!=0);body.addView(cb);cb.setOnCheckedChangeListener((v,checked)->{if(checked)selectedDocs.add(doc.id);else selectedDocs.remove(doc.id);long sum=0;for(Doc item:found)if(selectedDocs.contains(item.id))sum+=item.size;selected.setText(selectedDocs.size()+tr(" seleccionados · "," selected · ")+bytes(sum));});button(body,tr("Revisar archivo","Review file"),()->document(tree,doc));}button(body,tr("Elegir otra carpeta","Choose another folder"),()->pick());});}).start();}
     private void document(Uri tree,Doc doc){Uri uri=DocumentsContract.buildDocumentUriUsingTree(tree,doc.id);AlertDialog.Builder b=new AlertDialog.Builder(this).setTitle(doc.name).setMessage(tr("Tamaño: ","Size: ")+bytes(doc.size)+tr("\nPuedes abrirlo para comprobar su contenido antes de eliminarlo.","\nOpen the file to check its contents before deleting.")).setNegativeButton(tr("Cancelar","Cancel"),null).setNeutralButton(tr("Abrir","Open"),(d,w)->{try{String type=getContentResolver().getType(uri);Intent i=new Intent(Intent.ACTION_VIEW).setDataAndType(uri,type==null?"*/*":type).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);startActivity(i);}catch(Exception e){toast(tr("No se pudo abrir el archivo.","Could not open the file."));}});if((doc.flags&DocumentsContract.Document.FLAG_SUPPORTS_DELETE)!=0)b.setPositiveButton(tr("Eliminar…","Delete…"),(d,w)->new AlertDialog.Builder(this).setTitle(tr("¿Eliminar definitivamente?","Delete permanently?")).setMessage(doc.name+tr("\nLa eliminación puede ser irreversible.","\nDeletion may be irreversible.")).setNegativeButton(tr("Cancelar","Cancel"),null).setPositiveButton(tr("Eliminar","Delete"),(a,c)->{try{if(DocumentsContract.deleteDocument(getContentResolver(),uri)){toast(tr("Archivo eliminado.","File deleted."));scan(tree);}else toast(tr("No se pudo eliminar.","Could not delete."));}catch(Exception e){toast(tr("No hay permiso para eliminar el archivo.","Permission to delete the file was denied."));}}).show());b.show();}
 }
