@@ -130,16 +130,16 @@ public final class OptimizerWidget extends AppWidgetProvider {
             v.setTextViewText(R.id.widget_storage,size(dused)+" · "+pct(dused,disk.getTotalBytes())+"%");
             v.setViewVisibility(R.id.widget_temp,expanded?android.view.View.VISIBLE:android.view.View.GONE);
             v.setViewVisibility(R.id.widget_storage,expanded?android.view.View.VISIBLE:android.view.View.GONE);
-            v.setContentDescription(R.id.widget_battery,tr(c,"Batería","Battery"));
-            v.setContentDescription(R.id.widget_temp,tr(c,"Temperatura","Temperature"));
-            v.setContentDescription(R.id.widget_storage,tr(c,"Almacenamiento ocupado","Used storage"));
+            v.setContentDescription(R.id.widget_battery,tr(c,"Batería","Battery")+" "+(level>=0&&scale>0?pct(level,scale)+"%":"—"));
+            v.setContentDescription(R.id.widget_temp,tr(c,"Temperatura","Temperature")+" "+(temp==Integer.MIN_VALUE?"—":String.format(Locale.getDefault(),"%.1f °C",temp/10.0)));
+            v.setContentDescription(R.id.widget_storage,tr(c,"Almacenamiento ocupado","Used storage")+" "+size(dused));
             v.setOnClickPendingIntent(R.id.widget_battery,activity(c,"spec_battery",6));
             v.setOnClickPendingIntent(R.id.widget_temp,activity(c,"spec_battery",6));
             v.setOnClickPendingIntent(R.id.widget_storage,activity(c,"spec_storage",7));
         }else{
             v.setViewVisibility(R.id.widget_extra,android.view.View.GONE);
         }
-        v.setViewVisibility(R.id.widget_time,android.view.View.GONE);v.setContentDescription(R.id.widget_action,result(c).isEmpty()?tr(c,"Liberar RAM","Free RAM"):result(c));
+        v.setTextViewText(R.id.widget_time,result(c));v.setViewVisibility(R.id.widget_time,!result(c).isEmpty()&&height>=200?android.view.View.VISIBLE:android.view.View.GONE);v.setContentDescription(R.id.widget_action,tr(c,"Liberar RAM","Free RAM")+(result(c).isEmpty()?"":": "+result(c)));
         manager.updateAppWidget(id,v);
     }
     @Override public void onUpdate(Context c,AppWidgetManager m,int[] ids){for(int id:ids)render(c,m,id);}
